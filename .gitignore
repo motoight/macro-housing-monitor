@@ -14,3 +14,4 @@ verification/
 *.tmp
 
 data/rvd_probe/
+data/history/*_source.pdf

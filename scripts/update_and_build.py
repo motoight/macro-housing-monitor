@@ -11,26 +11,35 @@ def render_dashboard(payload):
  if template.count('__INLINE_DASHBOARD_JSON__')!=1:raise ValueError('Template inline data marker must occur once')
  return template.replace('__INLINE_DASHBOARD_JSON__',inline)
 
-def publish_snapshot(snapshot,root=ROOT):
+def publish_snapshot(snapshot,root=ROOT,corporate=None):
  from dashboard_payload import build_payload
  payload=build_payload(snapshot,root);public=payload
  current_ok=payload['summary']['counts']['OK'];errors=payload['summary']['counts']['ERROR']
  if errors or current_ok<50:
   raise RuntimeError('Source-quality gate rejected build: OK=%s ERROR=%s. Existing public files remain unchanged; good history retained.'%(current_ok,errors))
+ from cycle_v4 import enrich
+ corporate=corporate or load_json(root/'data/history/corporate_earnings_history.json',{})
+ corporate={k:v for k,v in corporate.items() if k!='raw_quarters'}
+ payload=enrich(payload,snapshot,root,corporate)
+ public=payload
  rendered=render_dashboard(payload)
  # All validation precedes replacing existing public artifacts.
  atomic_json(root/'data/public_latest.json',public)
  atomic_json(root/'docs/dashboard_data.json',payload)
- tmp=root/'docs/index.html.tmp';tmp.write_text(rendered,encoding='utf-8');os.replace(tmp,root/'docs/index.html')
+ (root/'docs/index.html').write_text(rendered,encoding='utf-8')
  return payload
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);g=parser.add_mutually_exclusive_group();g.add_argument('--full-refresh',action='store_true');g.add_argument('--incremental',action='store_true');parser.add_argument('--as-of',default=dt.date.today().isoformat());a=parser.parse_args();mode='full-refresh' if a.full_refresh else 'incremental';started=time.monotonic()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--build-only',action='store_true',help='Render local dashboard JSON only; no network requests');g=parser.add_mutually_exclusive_group();g.add_argument('--full-refresh',action='store_true');g.add_argument('--incremental',action='store_true');parser.add_argument('--as-of',default=dt.date.today().isoformat());a=parser.parse_args();mode='full-refresh' if a.full_refresh else 'incremental';started=time.monotonic()
+ if a.build_only:
+  payload=load_json(ROOT/'docs/dashboard_data.json',{});(ROOT/'docs/index.html').write_text(render_dashboard(payload),encoding='utf-8');print('BUILD_ONLY_OK');return
  command=[sys.executable,str(ROOT/'scripts/fetch_monthly_chen_indicators.py'),'--'+mode,'--as-of',a.as_of]
  run=subprocess.run(command,cwd=ROOT)
  if run.returncode:raise SystemExit(run.returncode)
  snapshot=load_json(ROOT/'data/monthly_chen_indicators_latest.json',{})
- try:payload=publish_snapshot(snapshot)
+ from fetch_corporate_income import run as corporate_run
+ corporate=corporate_run(full_refresh=a.full_refresh,as_of=a.as_of)
+ try:payload=publish_snapshot(snapshot,corporate=corporate)
  except Exception as error:print(str(error),file=sys.stderr);raise SystemExit(1)
  elapsed=time.monotonic()-started;metadata={'mode':mode,'as_of':a.as_of,'elapsed_seconds':round(elapsed,3),**snapshot['incremental_run'],**snapshot['history_update'],'coverage':payload['summary']['counts'],'housing_collection':snapshot.get('housing_collection',{}),'source_request_count':len(snapshot['source_probes']),'pbc_credit_downloads':[p['key'] for p in snapshot['source_probes'] if p['key'].startswith('pbc_credit_') and p['status']=='OK'],'history_bytes':(ROOT/'data/history/indicators_history.json').stat().st_size,'html_bytes':(ROOT/'docs/index.html').stat().st_size}
  logs=load_json(ROOT/'data/build_runs.json',[]);logs.append(metadata);atomic_json(ROOT/'data/build_runs.json',logs)

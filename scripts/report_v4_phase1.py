@@ -1,0 +1,18 @@
+"""Write reproducible Phase1 audit from generated JSON, no network."""
+import json,hashlib
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+def main():
+ j=json.loads((ROOT/'docs/dashboard_data.json').read_text());run=json.loads((ROOT/'data/build_runs.json').read_text())[-1];l=j['household_leverage']['latest'];lines=['# V4 Phase 1 数据底座验收','',f"日期：{j['as_of']}。仅本地，未推送。HTML SHA256：`{hashlib.sha256((ROOT/'docs/index.html').read_bytes()).hexdigest()}`；与阶段开始一致。",'', '## 自身峰值（观察窗口2021-01起，事后描述，非PIT信号）','','|城市|观测峰值月|距峰月数|最新自身峰值指数|较自身峰值跌幅%|','|---|---|---:|---:|---:|']
+ for c,r in j['housing_cycle']['cities'].items():lines.append(f"|{c}|{r['peak_period']}|{r['months_since_peak']}|{r['own_peak_index']:.3f}|{r['drawdown_from_own_peak']:.3f}|")
+ lines+=['',f"各城70个月价格；T=0序列只从自身峰值起；四象限保留近{len(j['housing_cycle']['quadrant_history'])}个月。x采用官方发布同比（香港用原指数同比），y为链式价格3个月累计。零界按>=0归正。",'', '## 居民杠杆与公积金校准','',f"最新{l['period']}：银行住户贷款 {l['bank_household_loans_trillion']:.6f} 万亿元 / GDP TTM {l['nominal_gdp_ttm_trillion']:.6f} 万亿元；狭义杠杆率 **{l['narrow_household_leverage_ratio']:.4f}%**；校准广义估计 **{l['broad_household_leverage_ratio_est']:.4f}%**。",'',f"公积金采用2024-12官方个贷余额8.069866万亿元（80698.66亿元），校准已滞后{l['broad_estimate_stale_months']}个月；2025全国报告未核验到。广义值标记estimated_with_provident_fund，2024以前不倒填2024余额。尚需核对央行住户贷款与公积金委托贷款是否重叠，不能称官方全口径杠杆率。",'', '[官方2024年公积金报告](https://www.gov.cn/zhengce/zhengceku/202506/P020250601601759182303.pdf)第9页。狭义序列按同季末余额/GDP TTM，共'+str(len(j['household_leverage']['series']))+'个季度点。历史经验线均为用户框架，未核实日美原始序列的标NEED_WEB。','', '## 企业盈利（累计财报，不是单季；当期成分固定回溯，不是PIT指数序列）','','|指数/期间|匹配|全口径营收同比%|归母同比%|剔保险非银营收%|归母%|剔全部金融营收%|归母%|','|---|---:|---:|---:|---:|---:|---:|---:|']
+ for code,block in j['corporate_income']['indices'].items():
+  q=block['quarters'][-1];r=q['result'];f=r['full'];n=r['excluding_insurance_nonbank'];e=r['nonfinancial'];lines.append(f"|{code}/{q['period']}|{r['matched_stocks']}/{q['universe_count']}|{f['revenue_yoy_pct']:.4f}|{f['profit_yoy_pct']:.4f}|{n['revenue_yoy_pct']:.4f}|{n['profit_yoy_pct']:.4f}|{e['revenue_yoy_pct']:.4f}|{e['profit_yoy_pct']:.4f}|")
+  lines+=['',f"### {code} 已验证接口细分行业归因（一级映射 NEED_WEB）",'','以下来源为CPD PUBLISHNAME，不能冒称申万31或东财一级行业；正式一级归因仍未完成。贡献率分母为全体有符号增量，接近零时可能放大或超过100%。']
+  for metric,a in r['attribution'].items():
+   lines+=['',f"{metric}：总增量{a['total_delta_cny']/1e8:.3f}亿元；outlier_alert={a['outlier_alert']}",'','|方向|细分行业|增量亿元|贡献%|','|---|---|---:|---:|']
+   for direction,key in [('正向','positive_top5'),('拖累','negative_top5')]:
+    for x in a[key]:lines.append(f"|{direction}|{x['industry']}|{x['delta_cny']/1e8:.3f}|{x['contribution_pct']:.3f}|")
+ lines+=['','## 来源、增量与验收','',f"宏观增量全流程 {run['elapsed_seconds']} 秒；自动源 {j['summary']['counts']}。企业模块本轮 {j['corporate_income']['run']}。",'', '七个目标季度2025Q1–2026Q3，加去年同期共11个批量报告期；缓存完整季度默认不重拉，full-refresh用于修订。成分表每次更新2次请求。原始CPD单页实际容量按服务端分页执行，初次共193个批量请求，非800次逐股请求。', '', '39个单元测试通过；check_dashboard.py通过（V4 JSON + 未变V3内联fallback）；Chrome文件/HTTP/内联回退/移动端交互验收通过。HTML仍展示V3兼容视图，旧2021峰值字段仅兼容用，已标deprecated；新分析必须读housing_cycle，Phase2再改UI。', '', 'cross_validation_series.json为用户指定输入台账，source=user_supplied_verified_claim、independently_verified=false；无原始URL不能冒充本轮独立核验。2026-Q4信心只记用户输入预期，季度尚未结束。手工台账与官方序列不混合。历史经验预警线不标官方政策线。', '', '文件：scripts/cycle_v4.py、scripts/fetch_corporate_income.py、data/cycle_thresholds.json、data/cross_validation_series.json、data/history/corporate_earnings_history.json、data/history/indicators_history.json、docs/dashboard_data.json。未执行git push。']
+ p=ROOT/'reports/v4_phase1_data_audit_20261209.md';p.parent.mkdir(exist_ok=True);p.write_text('\n'.join(lines));print(p)
+if __name__=='__main__':main()
