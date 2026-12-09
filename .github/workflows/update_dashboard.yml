@@ -1,0 +1,67 @@
+name: Update public macro dashboard
+on:
+  workflow_dispatch:
+    inputs:
+      full_refresh:
+        description: Re-download closed historical archives
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 2 18 * *'
+    - cron: '0 2 25 * *'
+permissions:
+  contents: write
+concurrency:
+  group: macro-data-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - name: Test parsers and storage
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Refresh and render atomically (with auto-retry)
+        env:
+          FULL_REFRESH: ${{ inputs.full_refresh }}
+        run: |
+          if [ "$FULL_REFRESH" = "true" ]; then
+            MODE="--full-refresh"
+          else
+            MODE="--incremental"
+          fi
+          MAX_ATTEMPTS=3
+          for attempt in $(seq 1 $MAX_ATTEMPTS); do
+            echo "=== Attempt $attempt/$MAX_ATTEMPTS ($MODE) ==="
+            if python scripts/update_and_build.py $MODE; then
+              echo "Refresh succeeded on attempt $attempt"
+              exit 0
+            fi
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              WAIT=$((attempt * 30))
+              echo "Attempt $attempt failed; retrying in ${WAIT}s..."
+              sleep $WAIT
+            fi
+          done
+          echo "All $MAX_ATTEMPTS attempts failed; existing published data/page remain intact."
+          exit 1
+      - name: Verify inline JavaScript
+        run: python scripts/check_dashboard.py
+      - name: Commit generated public material
+        run: |
+          git add data/history data/public_latest.json docs
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update public macro observations'
+          git push
+      - name: Explain source failures
+        if: failure()
+        run: echo 'Domestic source access can fail on overseas runners. Publication gate preserves existing page/history. Re-run locally, review public files, and push only after repository privacy approval.' >> "$GITHUB_STEP_SUMMARY"

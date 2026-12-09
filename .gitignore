@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+.DS_Store
+node_modules/
+data/monthly_chen_raw/
+data/monthly_chen_indicators_latest.json
+data/build_runs.json
+reports/
+verification/
+*.log
+*.tmp
