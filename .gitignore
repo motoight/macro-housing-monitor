@@ -12,3 +12,5 @@ reports/
 verification/
 *.log
 *.tmp
+
+data/rvd_probe/

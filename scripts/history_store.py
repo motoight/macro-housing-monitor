@@ -43,8 +43,15 @@ def update_history(snapshot,path):
  def put(key,period,value,unit,source,status='OK',notes=''):
   nonlocal changed
   if value is not None and period:pending[(key,period)]=dict(value=value,unit=unit,source=source,status=status,notes=notes)
+ for key in list(history):
+  if key.startswith(('index_','mvp_','sh_cyb','sh_minus_cyb','financing','turnover')):del history[key]
+ monthly_keys={'m2_yoy','m1_yoy','m1_m2_spread','cpi_yoy','ppi_yoy','consumer_confidence','gdp_nominal_yoy_ytd','gdp_real_yoy_ytd'}
+ # Remove only equivalent duplicate date spellings; never erase a conflicting vintage.
+ for key in monthly_keys:
+  for period,row in list(history.get(key,{}).items()):
+   if len(period)>7 and history[key].get(period[:7],{}).get('value')==row.get('value'):del history[key][period]
  for key,r in snapshot['indicators'].items():
-  if r.get('period'):pending[(key,r['period'])]=r
+  if r.get('period'):pending[(key,r['period'][:7] if key in monthly_keys else r['period'])]=r
  for period,b in snapshot.get('series',{}).get('household_balances',{}).items():
   for field,key in HOUSEHOLD_FIELDS.items():
    value=b.get(field);put(key,period,value/10000 if value is not None else None,'CNY trillion',b.get('source'))
@@ -66,13 +73,16 @@ def update_history(snapshot,path):
   block=snapshot.get('series',{}).get(city+'_household_official',{})
   for data_key,period_key,source_key in [('current','period','source'),('prior','prior_period','prior_source')]:
    for field,key in [('deposit','deposits'),('demand','demand_deposits'),('loans','loans'),('mlt','mlt_loans')]:put(city+'_household_'+key,block.get(period_key),block.get(data_key,{}).get(field),'亿元人民币',block.get(source_key),notes='本外币住户余额；同比需同月同口径。')
+ for key,period,record in snapshot.get('series',{}).get('v3_history',[]):pending[(key,period)]=record
  for (key,period),record in pending.items():
   if int(period[:4]) in sealed and history.get(key,{}).get(period,{}).get('status')=='OK':continue
   changed+=int(upsert(history,key,period,record,now))
  for k,entries in history.items():history[k]=dict(sorted(entries.items()))
  atomic_json(path,dict(sorted(history.items())))
  index_path=Path(path).parent/'snapshots_index.json';rows=load_json(index_path,[]);a=snapshot['indicators'];val=lambda k:a.get(k,{}).get('value')
- upsert_snapshot(rows,{'run_date':snapshot['as_of'],'pessimism_ratio':val('resident_pessimism_ratio'),'m2_yoy':val('m2_yoy'),'sh_loans_yoy':val('sh_household_loans_yoy'),'bj_loans_yoy':val('bj_household_loans_yoy'),'mvp_2a_state':val('mvp_2a_cyb_switch'),'ok_count':snapshot['summary']['counts']['OK'],'need_web_count':snapshot['summary']['counts']['NEED_WEB']});atomic_json(index_path,rows)
+ upsert_snapshot(rows,{'run_date':snapshot['as_of'],'pessimism_ratio':val('resident_pessimism_ratio'),'m2_yoy':val('m2_yoy'),'sh_loans_yoy':val('sh_household_loans_yoy'),'bj_loans_yoy':val('bj_household_loans_yoy'),'ok_count':snapshot['summary']['counts']['OK'],'need_web_count':snapshot['summary']['counts']['NEED_WEB']});
+ for row in rows:row.pop('mvp_2a_state',None)
+ atomic_json(index_path,rows)
  return {'changed_records':changed,'total_records':sum(map(len,history.values())),'indicator_ids':len(history)}
 
 def public_snapshot(snapshot):

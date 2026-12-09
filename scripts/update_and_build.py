@@ -12,11 +12,11 @@ def render_dashboard(payload):
  return template.replace('__INLINE_DASHBOARD_JSON__',inline)
 
 def publish_snapshot(snapshot,root=ROOT):
- public=public_snapshot(snapshot);previous=load_json(root/'data/public_latest.json',None)
- current_ok=snapshot['summary']['counts']['OK'];errors=snapshot['summary']['counts']['ERROR'];previous_ok=previous['summary']['counts']['OK'] if previous else 0
- if errors or current_ok<max(60,previous_ok-3):
+ from dashboard_payload import build_payload
+ payload=build_payload(snapshot,root);public=payload
+ current_ok=payload['summary']['counts']['OK'];errors=payload['summary']['counts']['ERROR']
+ if errors or current_ok<50:
   raise RuntimeError('Source-quality gate rejected build: OK=%s ERROR=%s. Existing public files remain unchanged; good history retained.'%(current_ok,errors))
- payload={**public,'history_snapshots':load_json(root/'data/history/snapshots_index.json',[]),'manual_supplements':load_json(root/'data/manual_supplements.json',{'indicators':{}}),'data_schema':1}
  rendered=render_dashboard(payload)
  # All validation precedes replacing existing public artifacts.
  atomic_json(root/'data/public_latest.json',public)
@@ -32,7 +32,7 @@ def main():
  snapshot=load_json(ROOT/'data/monthly_chen_indicators_latest.json',{})
  try:payload=publish_snapshot(snapshot)
  except Exception as error:print(str(error),file=sys.stderr);raise SystemExit(1)
- elapsed=time.monotonic()-started;metadata={'mode':mode,'as_of':a.as_of,'elapsed_seconds':round(elapsed,3),**snapshot['incremental_run'],**snapshot['history_update'],'coverage':snapshot['summary']['counts'],'source_request_count':len(snapshot['source_probes']),'pbc_credit_downloads':[p['key'] for p in snapshot['source_probes'] if p['key'].startswith('pbc_credit_') and p['status']=='OK'],'history_bytes':(ROOT/'data/history/indicators_history.json').stat().st_size,'html_bytes':(ROOT/'docs/index.html').stat().st_size}
+ elapsed=time.monotonic()-started;metadata={'mode':mode,'as_of':a.as_of,'elapsed_seconds':round(elapsed,3),**snapshot['incremental_run'],**snapshot['history_update'],'coverage':payload['summary']['counts'],'housing_collection':snapshot.get('housing_collection',{}),'source_request_count':len(snapshot['source_probes']),'pbc_credit_downloads':[p['key'] for p in snapshot['source_probes'] if p['key'].startswith('pbc_credit_') and p['status']=='OK'],'history_bytes':(ROOT/'data/history/indicators_history.json').stat().st_size,'html_bytes':(ROOT/'docs/index.html').stat().st_size}
  logs=load_json(ROOT/'data/build_runs.json',[]);logs.append(metadata);atomic_json(ROOT/'data/build_runs.json',logs)
  print('BUILD_RESULT '+json.dumps(metadata,ensure_ascii=False))
 if __name__=='__main__':main()

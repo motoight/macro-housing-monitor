@@ -154,11 +154,11 @@ def scoped_city_values(rows, value_col, label_col=0, change_col=None):
  return result
 
 def parse_shanghai_rows(rows,period):
- title=next((i for i,r in enumerate(rows) if any('上海中外资金融机构本外币信贷收支表' in compact(x) for x in r)),None)
+ title=next((i for i,r in enumerate(rows) if any(re.search(r'上海市?中外资金融机构本外币信贷收支表',compact(x)) for x in r)),None)
  if title is None:raise ValueError('Missing Shanghai RMB+FX table title')
  block=[]
  for row in rows[title:]:
-  if block and any('上海中外资金融机构人民币信贷收支表' in compact(x) for x in row):break
+  if block and any(re.search(r'上海市?中外资金融机构人民币信贷收支表',compact(x)) for x in row):break
   block.append(row[:6])
  header=' '.join(str(x) for r in block[:4] for x in r if x is not None)
  if '亿元人民币' not in compact(header):raise ValueError('Shanghai unit not verified')
@@ -176,7 +176,11 @@ def parse_shanghai_rows(rows,period):
 
 def parse_beijing_rows(rows,period):
  head=' '.join(str(x) for r in rows[:3] for x in r if x is not None)
- if '本外币信贷收支表' not in compact(head) or '亿元人民币' not in compact(head):raise ValueError('Beijing table scope/unit not verified')
+ if '本外币' not in compact(head) or '亿元人民币' not in compact(head):raise ValueError('Beijing table scope/unit not verified')
+ if any('月末余额' in compact(x) for r in rows[:4] for x in r):
+  y,m=map(int,period.split('-'))
+  if not re.search(str(y)+r'年0?'+str(m)+r'月',compact(head)):raise ValueError('Beijing single-month header mismatch')
+  return scoped_city_values(rows,1,change_col=2)
  header=next((r for r in rows[:8] if len(r)>=13 and compact(r[0])=='项目'),None)
  if header is None:raise ValueError('Beijing 12-month header not found')
  year=int(period[:4]);month=int(period[5:7])
@@ -192,14 +196,14 @@ def read_city_workbook(content,city,period):
   import openpyxl
   book=openpyxl.load_workbook(io.BytesIO(content),read_only=True,data_only=True)
   try:
-   sheets=[(s.title,list(s.values)) for s in book]
+   sheets=[(s.title,list(s.iter_rows(min_row=1,max_row=min(s.max_row,70),max_col=min(s.max_column,16 if city=='bj' else 6),values_only=True))) for s in book if city=='sh' or '本外币' in s.title]
   finally:book.close()
  else:
   import xlrd
   book=xlrd.open_workbook(file_contents=content)
   sheets=[(s.name,[s.row_values(i) for i in range(s.nrows)]) for s in book.sheets()]
  if city=='sh':return parse_shanghai_rows(sheets[0][1],period)
- sheet=next((rows for title,rows in sheets if '本外币' in title),None)
+ sheet=next((rows for title,rows in sheets if '本外币' in title or any('本外币' in compact(v) for r in rows[:3] for v in r)),None)
  if sheet is None:raise ValueError('Beijing RMB+FX worksheet not found')
  return parse_beijing_rows(sheet,period)
 
@@ -239,8 +243,10 @@ class Collector:
   self.incremental=incremental;self.history_path=Path(history_path) if history_path else (ROOT/'macro_dashboard_repo' if (ROOT/'macro_dashboard_repo/data/history').exists() else ROOT)/'data/history/indicators_history.json';self.history=load_json(self.history_path,{});self.reused_years=[];self.fetched_years=[]
   self.asof=asof;self.cutmonth=asof[:7];self.today=dt.datetime.now(dt.timezone.utc).isoformat()
   self.cache=ROOT/'data/monthly_chen_raw'/dt.datetime.now().strftime('%Y%m%d_%H%M%S')
-  self.cache.mkdir(parents=True,exist_ok=True);self.lock=threading.Lock();self.probes=[];self.indicators={};self.series={};self.internal={}
+  self.cache.mkdir(parents=True,exist_ok=True);self.lock=threading.Lock();self.probes=[];self.indicators={};self.series={};self.internal={};self.response_cache={}
  def get(self,key,url,params=None):
+  cache_key=(url,json.dumps(params,sort_keys=True))
+  if cache_key in self.response_cache:return self.response_cache[cache_key]
   last=None
   for direct in [True,False]:
    start=time.monotonic();rec={'key':key,'url':url,'route':'direct' if direct else 'environment','retrieved_at':self.today}
@@ -250,6 +256,7 @@ class Collector:
     filename=re.sub(r'[^A-Za-z0-9_.-]','_',key)+'_'+hashlib.sha256(key.encode('utf-8')).hexdigest()[:16]+('_direct' if direct else '_env')+'.raw'
     path=self.cache/filename;path.write_bytes(r.content)
     rec.update(status='OK',http_status=r.status_code,url=r.url,raw_file=str(path),bytes=len(r.content),sha256=hashlib.sha256(r.content).hexdigest())
+    self.response_cache[cache_key]=r
     return r
    except Exception as e:last=e;rec.update(status='ERROR',error=str(e)[:300])
    finally:
@@ -274,7 +281,7 @@ class Collector:
   try:fn()
   except Exception as e:self.fail(key,'see source_probes',e)
  def macro(self):
-  specifications=[('money','RPT_ECONOMY_CURRENCY_SUPPLY'),('gdp','RPT_ECONOMY_GDP'),('cpi','RPT_ECONOMY_CPI'),('ppi','RPT_ECONOMY_PPI'),('confidence','RPT_ECONOMY_FAITH_INDEX'),('lpr','RPTA_WEB_RATE'),('bond','RPTA_WEB_TREASURYYIELD'),('margin','RPTA_RZRQ_LSHJ')]
+  specifications=[('money','RPT_ECONOMY_CURRENCY_SUPPLY'),('gdp','RPT_ECONOMY_GDP'),('cpi','RPT_ECONOMY_CPI'),('ppi','RPT_ECONOMY_PPI'),('confidence','RPT_ECONOMY_FAITH_INDEX'),('lpr','RPTA_WEB_RATE'),]
   sorters={'lpr':'TRADE_DATE','bond':'SOLAR_DATE','margin':'DIM_DATE'}
   def job(spec):
    key,report=spec
@@ -547,11 +554,7 @@ class Collector:
     self.add('manual_'+city+'_'+metric,None,None,'Local housing authority/PBOC branch release',reason='No stable, verified public JSON adapter installed. Use dated official release with city, unit and coverage; listing platforms need authorization and coverage checks.',method='web_or_manual_supplement')
   self.add('manual_上海_rental_yield',None,None,'Official or licensed housing sample',reason='Requires matched sale-price/rent sample, vacancy/fees definition and date; do not infer city yield from unpaired averages.',method='web_or_manual_supplement')
   self.internal['supplement_surface_probes']={}
-  for city,url in [('上海','https://www.fangdi.com.cn/'),('北京','https://zjw.beijing.gov.cn/')]:
-   try:
-    r=self.get('housing_surface_'+city,url);soup=BeautifulSoup(r.content,'html.parser')
-    self.internal['supplement_surface_probes'][city]={'http_status':r.status_code,'title':soup.title.get_text() if soup.title else None,'stable_public_json_validated':False,'reason':'Landing-page availability is not a clean monthly transaction API.'}
-   except Exception as e:self.internal['supplement_surface_probes'][city]={'error':str(e),'stable_public_json_validated':False}
+  # No landing-page probes: availability does not establish a usable monthly API.
  def regional_catalog(self,key,url,pattern,quarterly=False,max_pages=4,prior_needed=True):
   found={};seen=set();page=url
   for n in range(max_pages):
@@ -586,7 +589,9 @@ class Collector:
   period=max(catalog);prior_period='%04d-%s'%(int(period[:4])-1,period[5:]);current,url=self.city_attachment(city+'_latest',catalog[period]);prior={};prior_url=None;prior_reason=''
   try:
    if prior_period not in catalog:raise ValueError('Same month last year not found in bounded catalog scan')
-   prior,prior_url=self.city_attachment(city+'_prior',catalog[prior_period])
+   if self.incremental and all(self.history.get(city+'_household_'+key,{}).get(prior_period,{}).get('value') is not None for key in ['deposits','demand_deposits','term_deposits','loans','mlt_loans']):
+    prior={field:self.history[city+'_household_'+key][prior_period]['value'] for field,key in [('deposit','deposits'),('demand','demand_deposits'),('term','term_deposits'),('loans','loans'),('mlt','mlt_loans')]};prior_url=self.history[city+'_household_loans'][prior_period]['source']
+   else:prior,prior_url=self.city_attachment(city+'_prior',catalog[prior_period])
   except Exception as e:prior_reason=str(e)
   self.series[city+'_household_official']={'period':period,'prior_period':prior_period,'scope':'本外币，亿元人民币；同一口径跨年比较，外币折算汇率变化可能影响同比','current':current,'prior':prior,'source':url,'prior_source':prior_url,'report_url':catalog[period]['url'],'prior_error':prior_reason}
   def field(k):return current.get(k)
@@ -623,6 +628,9 @@ class Collector:
    method='auto_official_pdf'
   self.series['depositor_survey_official_text']={'period':period,'source':source,'landing_url':url,'text':text}
   values=parse_depositor_survey(text)
+  normalized=compact(text);house=normalized[normalized.find('对下季房价'):]
+  for key,label in [('survey_house_price_flat','基本不变'),('survey_house_price_uncertain','看不准')]:
+   m=re.search(r'([\d.]+)%的居民(?:预期)?[“\"]'+label,house[:450]);values[key]=float(m.group(1)) if m else None
   for key,value in values.items():
    try:
     reason='城镇储户样本占比，非全国人口占比；按报告所属季度记录，不将抓取日期当调查季度。'
@@ -642,18 +650,19 @@ class Collector:
 
  def finish(self):
   # Ensure complete registry even when an entire adapter failed.
-  required=['m2_yoy','m1_yoy','m1_m2_spread','tsf_stock_yoy','tsf_new','household_deposits','household_demand_deposits','household_term_and_other_deposits','household_term_share','household_demand_yoy','household_loans','household_net_deposits','household_mlt_new_loans','household_mlt_balance_change','nominal_gdp_latest_annual','nominal_gdp_ttm','gdp_nominal_yoy_ytd','gdp_real_yoy_ytd','resident_pessimism_ratio','cpi_yoy','core_cpi_yoy','ppi_yoy','consumer_confidence','disposable_income_nominal_yoy','lpr_5y','cgb_10y_yield','financing_buy_amount','sh_cyb_bias60_spread','mvp_2a_cyb_switch']
-  required+=['index_'+s for s in ['sh000001','sh000300','sz399006','sh000688','sh000015','.NDX']]
-  required+=['housing_'+city+'_'+field for city in ['上海','北京','深圳','杭州','成都'] for field in ['mom','yoy','base_index','drawdown_2021']]
+  required=['m2_yoy','m1_yoy','m1_m2_spread','tsf_stock_yoy','tsf_new','household_deposits','household_demand_deposits','household_term_and_other_deposits','household_term_share','household_demand_yoy','household_loans','household_net_deposits','household_mlt_new_loans','household_mlt_balance_change','nominal_gdp_latest_annual','nominal_gdp_ttm','gdp_nominal_yoy_ytd','gdp_real_yoy_ytd','resident_pessimism_ratio','cpi_yoy','core_cpi_yoy','ppi_yoy','consumer_confidence','disposable_income_nominal_yoy','lpr_5y','cgb_10y_yield']
+  
+  required+=['housing_'+city+'_'+field for city in ['上海','北京','深圳','广州','杭州','成都'] for field in ['mom','yoy','drawdown_2021']]
   for key in required:
    if key not in self.indicators:self.add(key,None,None,'see source_probes',status='ERROR',reason='Upstream adapter failed; see module error record.')
   counts={s:sum(r['status']==s for r in self.indicators.values()) for s in ['OK','NEED_WEB','ERROR']}
   summary={'counts':counts,'baseline_v1_counts':{'OK':54,'NEED_WEB':27,'ERROR':0},'baseline_v1_indicator_records':81,'new_indicator_records_vs_v1':len(self.indicators)-81,'total_indicator_records':len(self.indicators),'ok_methods':{m:sum(r['status']=='OK' and r['collection_method']==m for r in self.indicators.values()) for m in ['auto_api','auto_official_html','auto_official_web','auto_official_xlsx','auto_official_pdf','derived']},'reliability':'One successful live run does not prove 100% long-term stability. Raw retrieval successes and parsed field successes are counted separately.'}
   out={'as_of':self.asof,'version':'3.0','task_id':os.environ.get('CURRENT_TASK_ID'),'generated_at':self.today,'summary':summary,'auto_api':{k:v for k,v in self.indicators.items() if v['collection_method']=='auto_api'},'auto_official_web_and_derived':{k:v for k,v in self.indicators.items() if v['collection_method'] not in ['auto_api','web_or_manual_supplement']},'web_or_manual_supplement':{k:v for k,v in self.indicators.items() if v['collection_method']=='web_or_manual_supplement'},'indicators':self.indicators,'series':self.series,'source_probes':self.probes,'household_archive_failures':self.internal.get('household_archive_failures',{}),'supplement_surface_probes':self.internal.get('supplement_surface_probes',{}),'methodology':['Balances are end-of-period RMB financial-institutions household amounts, converted from 100 million to trillion by /10000.','Residents pessimism index is a user-defined net-deposit/GDP proxy, not an official survey. It omits funds, wealth management, equities, pensions and housing assets; wealth composition and GDP revisions affect it.','Primary ratio strictly aligns quarter/year-end household balance and GDP TTM/year. Latest monthly net deposit is separately reported; never divide a monthly stock by YTD GDP or extrapolate incomplete 2026 into full-year GDP.','GDP real growth is vendor SUM_SAME (constant-price YTD growth); nominal growth is computed from current-price cumulative levels. Revision comparability must be audited.','Housing changes are secondhand index minus100; 2021 drawdown chains monthly indices, not mixed fixed bases. 2026 housing uses a new base-year system; published monthly relative indices can be chained approximately.','MA60 includes completed T close and creates T+1 signal; snapshot is not an execution record. Hysteresis keeps state in the neutral band; unknown remains unknown.','M2 unavailable release dates are NOT invented: historical state reconstruction explicitly uses conservative next-month15 proxy, not audited PIT publication. Actual present M2 observation is dated by its data period.','No cached numerical fallback silently labelled live. Unpublished survey fields and unsourced listing/rental/debt slots stay null; V2 Shanghai/Beijing debt-growth aliases use verified RMB+FX loan-balance YoY. Public source errors do not abort other modules.','V2 regional balances use RMB+FX values in RMB100million; YoY uses exactly prior same month. Shanghai YTD columns are published stock changes; Shenzhen HTML YTD flows are RMB-only and not comparable to RMB+FX balances. Beijing prior workbook can be legacy XLS.','V2 survey follows the latest official report. Its HTML may only link a PDF; parsed PDF source/method are retained. Latest report may omit home-purchase intention; omission is null, not zero.','No claim of a verified Morgan Stanley proprietary model or proprietary research data; supply-side measures are the public indicators requested by user.']}
   out['incremental_run']={'mode':'incremental' if self.incremental else 'full-refresh','reused_sealed_years':sorted(self.reused_years),'fetched_years':sorted(self.fetched_years)}
+  out['housing_collection']=self.series.get('v3_collection_stats',{})
   out['history_update']=update_history(out,self.history_path)
   dest=ROOT/'data/monthly_chen_indicators_latest.json';tmp=dest.with_suffix('.tmp');tmp.write_text(json.dumps(out,ensure_ascii=False,indent=2,allow_nan=False),encoding='utf-8');os.replace(tmp,dest)
-  lines=['# 重远投资观 × 大摩：月度核心指标实测快照','',f'截至 {self.asof}；本轮抓取 {self.today}。运行容错完成不代表全部字段可用。', '', '## 本轮可用性','',json.dumps(summary,ensure_ascii=False),'','## 各指标最新实测总表','','|指标|真实值|所属期间|状态|来源 / 口径|','|---|---|---|---|---|']
+  lines=['# 中国核心城市楼市周期观察：实测快照','',f'截至 {self.asof}；本轮抓取 {self.today}。运行容错完成不代表全部字段可用。', '', '## 本轮可用性','',json.dumps(summary,ensure_ascii=False),'','## 各指标最新实测总表','','|指标|真实值|所属期间|状态|来源 / 口径|','|---|---|---|---|---|']
   for key,r in self.indicators.items():
    v=json.dumps(r['value'],ensure_ascii=False) if isinstance(r['value'],(dict,list)) else ('null' if r['value'] is None else str(round(r['value'],6)) if isinstance(r['value'],float) else str(r['value']))
    source=json.dumps(r['source'],ensure_ascii=False) if isinstance(r['source'],list) else str(r['source'])
@@ -668,9 +677,15 @@ class Collector:
   return out
  def run(self):
   # Independent modules; household/GDP calculations wait for both source modules.
-  for key,fn in [('macro',self.macro),('households',self.households),('gdp_ratios',self.gdp_and_ratios),('tsf',self.tsf),('prices',self.prices),('housing',self.housing),('official_web',self.official_web),('derivatives',self.derivatives),('supplements',self.supplements),('official_v2',self.official_v2)]:
+  for key,fn in [('macro',self.macro),('households',self.households),('gdp_ratios',self.gdp_and_ratios),('tsf',self.tsf),('official_web',self.official_web),('supplements',self.supplements),('official_v2',self.official_v2)]:
    self.safe('module_'+key,fn)
    print('[DONE]',key,flush=True)
+  from housing_v3 import housing_history,derived_national_history
+  self.safe('module_housing_v3',lambda:housing_history(self))
+  derived_national_history(self)
+  # Housing-only registry: keep backend market helpers available without issuing market requests.
+  for k in list(self.indicators):
+   if k.startswith(('index_','mvp_','sh_cyb','sh_minus_cyb')) or k in ['financing_buy_amount','turnover_sh_sz','financing_buy_turnover_ratio']:self.indicators.pop(k)
   return self.finish()
 
 def main():
