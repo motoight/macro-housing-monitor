@@ -1,4 +1,4 @@
-# 中国核心城市楼市周期观察 · V4.2
+# 中国核心城市楼市周期观察 · V4.3
 
 本地 / GitHub Pages 均可打开的纯宏观与楼市观察看板。仓库不包含个人账户、持仓、日记、密钥或付费内容。此轮仅本地生成，未经审核不推送。
 
@@ -47,3 +47,7 @@ python3 scripts/verify_browser.py
 - 沪杭网签按年月追加到 `data/cross_validation_series.json`，约数记录写 `"approx": true`。
 - 房见记录按楼盘追加到 `data/bellwether_compounds.json` 的 `monthly_transactions`，填入 `period`、`avg_price_wan`、`range_wan` 和 `source`，并标记 `"source_kind": "fangjian"`。累计三个不同月份后展示走势。
 - 执行 `python3 scripts/update_and_build.py --build-only` 可从本地库及现有宏观快照重建看板。综合评分在加载时从快照计算，具体分值和当前证据见评分弹窗。
+
+### 中指百城二手住宅
+
+常规增量采集包含中指研究院公开页面。每月 1 日的任务运行 `python3 scripts/update_and_build.py --cih-only`，从发布源获取当期并刷新静态看板。全国展示近 12 个月，六城按月累积到 `data/history/indicators_history.json`。中指采用固定样本小区挂牌价，房见与盲牤采用成交样本，分别展示所属月和变化幅度。

@@ -1,5 +1,5 @@
 """Public housing-only projection. No raw request logs, stock series or local paths."""
-from history_store import load_json
+from history_store import cih_esf_payload,load_json
 from housing_v3 import derive_balances,shift
 STOCK=('index_','mvp_','sh_cyb','sh_minus_cyb','financing','turnover')
 def housing_key(k):return not k.startswith(STOCK) and k not in ['margin','module_prices','module_derivatives']
@@ -38,4 +38,4 @@ def build_payload(snapshot,root):
  cities['香港']=snapshot.get('series',{}).get('hk_price_index',[])
  hk={k:snapshot.get('series',{}).get('hk_'+k,[]) for k in ['price_index','rent_index','yield_a','sales_count']}
  ratio=snapshot.get('series',{}).get('resident_pessimism_history',[])
- return {'data_schema':3,'as_of':snapshot['as_of'],'generated_at':snapshot['generated_at'],'summary':{'counts':counts,'total_indicator_records':len(a)},'indicators':a,'history':history,'cities':cities,'hong_kong':hk,'pessimism_history':ratio,'regional_quality':{city:snapshot.get('series',{}).get(city+'_history_quality',{}) for city in ['sh','bj']},'manual_supplements':load_json(root/'data/manual_supplements.json',{'indicators':{}}),'methodology':['国家统计局宏观与70城数据经东财免费接口转发；不是官方直连接口。','全国及京沪住户数据来自央行官方公开统计表；香港数据来自差饷物业估价署官方XLS。','居净/GDP为用户定义的资产负债表代理指标，不是官方悲观调查。季度末存量严格匹配GDP TTM。','京沪本外币余额，深圳人民币年内增减；不可直接横比。历史同比不插值，不以最新值回填。','内地二手住宅与香港私人住宅指数统计方法不同；统一2021年内峰值只用于周期参照。']}
+ return {'data_schema':3,'as_of':snapshot['as_of'],'generated_at':snapshot['generated_at'],'summary':{'counts':counts,'total_indicator_records':len(a)},'indicators':a,'history':history,'cih_esf_100':cih_esf_payload(h,snapshot.get('series',{}).get('cih_esf_100',{}),snapshot['as_of']),'cities':cities,'hong_kong':hk,'pessimism_history':ratio,'regional_quality':{city:snapshot.get('series',{}).get(city+'_history_quality',{}) for city in ['sh','bj']},'manual_supplements':load_json(root/'data/manual_supplements.json',{'indicators':{}}),'methodology':['国家统计局宏观与70城数据经东财免费接口转发；不是官方直连接口。','全国及京沪住户数据来自央行官方公开统计表；香港数据来自差饷物业估价署官方XLS。','居净/GDP为用户定义的资产负债表代理指标，不是官方悲观调查。季度末存量严格匹配GDP TTM。','京沪本外币余额，深圳人民币年内增减；不可直接横比。历史同比不插值，不以最新值回填。','内地二手住宅与香港私人住宅指数统计方法不同；统一2021年内峰值只用于周期参照。']}

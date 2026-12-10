@@ -1,11 +1,12 @@
-"""V4.2 real Chrome checks: offline/HTTP data, interactions, both viewports."""
+"""V4.3 real Chrome checks: offline/HTTP data, interactions, both viewports."""
 import json,threading,http.server,functools
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 SCREENSHOTS = {
- 'desktop': 'dashboard_v42_desktop.png',
- 'mobile': 'dashboard_v42_mobile.png',
+ 'desktop': 'dashboard_v43_desktop.png',
+ 'mobile': 'dashboard_v43_mobile.png',
+ 'hz_compounds': 'dashboard_v43_hz_compounds.png',
 }
 SHORT_CHARTS = ['regional', 'earn', 'sme', 'dual', 'contracts']
 
@@ -126,6 +127,42 @@ def verify_future_entries(page):
  }""")
 
 
+def verify_v43_controls(page):
+ assert page.locator('#city-strip .city-cih').count()==7
+ assert page.locator('#city-strip').inner_text().count('70城官数较峰值')==6
+ payload=page.evaluate('DATA.cih_esf_100')
+ assert len(payload['national'])==12 and len(payload['cities'])==6
+ assert page.locator('#cih-chart .series-line').count()==2
+ assert page.locator('#cih-source a').get_attribute('href')==payload['source']
+ for label in ['百城','上海','杭州']:
+  assert page.locator('.matrix-row').filter(has_text='中指'+label+'二手同比').count()==1
+ assert '挂牌样本同比' in page.locator('#verdicts').inner_text()
+ if payload['period']=='2026-11':
+  text=page.locator('#city-strip').inner_text()
+  for value in ['55,196','50,429','+0.02%','-2.67%','-8.21%','-4.12%','-6.75%','-7.13%','-7.06%','+8.17%']:
+   assert value in text, value
+  assert '-6.39%' in page.locator('#cih-summary').inner_text()
+
+ for city, count in [('上海',5),('杭州',4)]:
+  page.locator(f'#compound-tabs [data-v="{city}"]').click()
+  cards = page.locator('#compound-list .compound-card')
+  assert cards.count()==count
+  assert cards.locator('.compound-drop').count()==count
+  assert cards.locator('.compound-price').count()==count
+  assert not any(placeholder in ' '.join(cards.all_inner_texts()) for placeholder in ['待补','暂无','undefined','null'])
+  summary=page.locator('#compound-city-benchmark').inner_text()
+  assert city+'全市样本挂牌均价' in summary
+  if payload['period']=='2026-11':
+   assert ('5.52 万/㎡' if city=='上海' else '3.07 万/㎡') in summary
+   if city=='杭州': assert '环比 -1.06% / 同比 -7.13%' in summary
+  if city=='上海':
+   renheng=page.locator('[data-compound="sh-renheng"]').inner_text()
+   for value in ['仁恒河滨花园','长宁天山','9.54','95,356','2004–2006','1,740','68.5%','2.69','-5.71%','309','-27%','2026-11-29']:
+    assert value in renheng, value
+ verify_geometry(page)
+ page.locator('#compound-tabs [data-v="上海"]').click()
+
+
 def main():
  out=ROOT/'verification';out.mkdir(exist_ok=True);errors=[];checks=[]
  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(ROOT/'docs')));threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -134,15 +171,16 @@ def main():
   page=browser.new_page(viewport={'width':1440,'height':1100},device_scale_factor=2);page.on('pageerror',lambda e:errors.append(str(e)))
   page.set_default_timeout(8000)
   page.goto((ROOT/'docs/index.html').as_uri());page.wait_for_selector('html[data-ready="true"]',timeout=20000)
-  assert page.locator('.matrix-row').count()==12
+  assert page.locator('.matrix-row').count()==15
   assert not page.locator('#audit').evaluate('(e)=>e.open')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(11, 14, 20)'
   verify_v42_controls(page)
+  verify_v43_controls(page)
   verify_future_entries(page)
   score=page.evaluate('({total:scoreCycle(DATA).total,dimensions:scoreCycle(DATA).dimensions.map(row=>row.points)})')
-  checks.append('score rules, research note history, both contracts and compound tabs, three Fangjian months unlock trend')
-  checks.append('file:// V4.2 inline fallback; charcoal default; 12 signal rows; collapsed audit')
+  checks.append('CIH 12 months and six cities; nine drawdown bars, Renheng facts, city benchmarks; score, notes, contracts and trends')
+  checks.append('file:// V4.3 inline fallback; charcoal default; 15 signal rows; collapsed audit')
   page.locator('.matrix-row[data-target="income"]').first.click();assert page.locator('#income').evaluate('(e)=>e.classList.contains("flash")');checks.append('signal matrix drill-down highlight')
   page.locator('#earn-scope [data-v="full"]').click();full=page.locator('#earn-chart svg').inner_html();page.locator('#earn-scope [data-v="excluding_insurance_nonbank"]').click();assert full!=page.locator('#earn-chart svg').inner_html()
   page.locator('#earn-index [data-v="000905"]').click();page.locator('#earn-index [data-v="000300"]').click();assert page.locator('#earn-warning').inner_text();checks.append('earnings index + scope switch; outlier banner')
@@ -196,6 +234,7 @@ def main():
   page.locator('#theme').click()
   assert page.locator('body.light').count()==1
   verify_v42_controls(page)
+  verify_v43_controls(page)
   assert page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(246, 245, 241)'
   assert page.locator('.diagnosis').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(237, 243, 250)'
   assert page.locator('.clock-label').first.evaluate('e=>getComputedStyle(e).stroke')=='rgb(255, 255, 255)'
@@ -209,6 +248,10 @@ def main():
   page.locator('#audit summary').click();page.locator('#search').fill('不存在的指标ABCDE');assert page.locator('#audit-body tr').count()==0;page.locator('#search').fill('');page.locator('#status').select_option('MANUAL');assert page.locator('#audit-body tr').count()==2;page.locator('#audit summary').click()
   page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
   page.screenshot(path=str(out/SCREENSHOTS['desktop']),full_page=True)
+  page.locator('#compound-tabs [data-v="杭州"]').click()
+  page.locator('#contracts-tabs [data-v="hz"]').click()
+  page.locator('#price-cross-validation').screenshot(path=str(out/SCREENSHOTS['hz_compounds']),
+                                                    style='.nav{position:static!important}')
   page.set_viewport_size({'width':390,'height':844})
   page.reload()
   page.wait_for_selector('html[data-ready="true"]')
@@ -218,6 +261,7 @@ def main():
   for theme in ['dark','light']:
    assert page.locator('body.light').count() == (theme=='light')
    verify_v42_controls(page)
+   verify_v43_controls(page)
    verify_modal(page,'national')
    page.keyboard.press('Escape')
    page.locator('#city-tabs [data-v="aligned"]').click()
@@ -228,9 +272,9 @@ def main():
     page.locator('#timeline').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));}', value)
     verify_clock_labels(page)
    page.locator('#theme').click()
-  checks.append('1440px and 390px V4.2 controls verified in both themes')
+  checks.append('1440px and 390px V4.2 and V4.3 controls verified in both themes')
   checks.append('390px dark and light: no horizontal overflow, tick collisions, invalid ranges or clock label collisions across all months')
-  page.goto('http://127.0.0.1:%d/index.html'%server.server_port);page.wait_for_selector('html[data-ready="true"]');page.route('**/dashboard_data.json',lambda route:route.abort());page.reload();page.wait_for_selector('html[data-ready="true"]');checks.append('HTTP JSON + failed fetch V4.2 inline fallback')
+  page.goto('http://127.0.0.1:%d/index.html'%server.server_port);page.wait_for_selector('html[data-ready="true"]');page.route('**/dashboard_data.json',lambda route:route.abort());page.reload();page.wait_for_selector('html[data-ready="true"]');checks.append('HTTP JSON + failed fetch V4.3 inline fallback')
   assert not errors,errors;browser.close()
- server.shutdown();report={'status':'PASS','score':score,'checks':checks,'js_errors':errors,'screenshots':['verification/'+name for name in SCREENSHOTS.values()]};(out/'browser_v42_report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
+ server.shutdown();report={'status':'PASS','score':score,'checks':checks,'js_errors':errors,'screenshots':['verification/'+name for name in SCREENSHOTS.values()]};(out/'browser_v43_report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
 if __name__=='__main__':main()

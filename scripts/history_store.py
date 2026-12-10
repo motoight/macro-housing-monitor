@@ -3,6 +3,10 @@ import json,os,re
 from pathlib import Path
 HOUSEHOLD_FIELDS={'deposit':'household_deposits','loans':'household_loans','demand':'household_demand_deposits','term':'household_term_and_other_deposits','mlt':'household_mlt_loans_balance'}
 
+CIH_URL='https://www.cih-index.com/data/index/esfHouse.html'
+CIH_CITIES=('上海','北京','深圳','广州','杭州','成都')
+CIH_SCOPE='中指研究院固定样本小区挂牌均价；百城为城市均价简单平均。'
+
 def load_json(path,default):
  p=Path(path)
  return json.loads(p.read_text(encoding='utf-8')) if p.exists() else default
@@ -37,6 +41,30 @@ def restore_households(history,year):
 
 def upsert_snapshot(rows,row):
  rows[:]=[r for r in rows if r['run_date']!=row['run_date']]+[row];rows.sort(key=lambda x:x['run_date'])
+
+def merge_cih_history(history,block,now):
+ if block.get('status')!='OK':return 0
+ groups={'national':block['national'],**{city:[row] for city,row in block['cities'].items()}}
+ changed=0
+ for group,rows in groups.items():
+  for row in rows:
+   value={key:row[key] for key in ('average','median','averageHuanBi','averageTongBi')}
+   changed+=upsert(history,'cih_esf_100_'+group,row['period'],
+     {'value':value,'unit':'元/㎡、%','status':'OK','source':CIH_URL,'notes':CIH_SCOPE},now)
+ return changed
+
+
+def cih_esf_payload(history,block,as_of):
+ def observations(group):
+  return [{'period':period,**row['value']} for period,row in sorted(history.get('cih_esf_100_'+group,{}).items())
+    if period<=as_of[:7] and row.get('status')=='OK']
+ national=observations('national')[-12:]
+ city_history={city:observations(city) for city in CIH_CITIES}
+ cities={city:rows[-1] for city,rows in city_history.items() if rows}
+ period=national[-1]['period'] if national else None
+ status='OK' if period and period==block.get('period') and block.get('status')=='OK' else 'STALE' if period else 'NEED_WEB'
+ return {'status':status,'source':CIH_URL,'methodology':CIH_SCOPE,'period':period,'national':national,
+   'cities':cities,'city_history':city_history}
 
 def update_history(snapshot,path):
  history=load_json(path,{});now=snapshot['generated_at'];changed=0;pending={};sealed=set(snapshot.get('incremental_run',{}).get('reused_sealed_years',[]))
@@ -77,6 +105,7 @@ def update_history(snapshot,path):
  for (key,period),record in pending.items():
   if int(period[:4]) in sealed and history.get(key,{}).get(period,{}).get('status')=='OK':continue
   changed+=int(upsert(history,key,period,record,now))
+ changed+=merge_cih_history(history,snapshot.get('series',{}).get('cih_esf_100',{}),now)
  for k,entries in history.items():history[k]=dict(sorted(entries.items()))
  atomic_json(path,dict(sorted(history.items())))
  index_path=Path(path).parent/'snapshots_index.json';rows=load_json(index_path,[]);a=snapshot['indicators'];val=lambda k:a.get(k,{}).get('value')

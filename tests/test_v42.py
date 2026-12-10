@@ -116,16 +116,31 @@ assert.equal(scoreCycle({}).total,0);
         self.assertEqual(sum(row['city'] == '杭州' for row in rows), 4)
         for row in rows:
             self.assertIn(row['tier'], {'刚需', '刚改', '品质改善'})
+            self.assertIsInstance(row['reference_drawdown_pct'], (int,float))
+            self.assertLess(row['reference_drawdown_pct'],0)
+            self.assertEqual(len(row['historical_peak_range_wan']),2)
+            self.assertGreaterEqual(row['historical_peak_range_wan'][1],row['historical_peak_range_wan'][0])
             first = row['monthly_transactions'][0]
-            self.assertEqual(first['period'], '2026-12')
-            self.assertEqual(first['source_kind'], 'public_reference')
-            self.assertIn('avg_price_wan', first)
-            self.assertTrue(first['range_wan'] or first['phase_prices'])
-            if first['range_wan'] and first['avg_price_wan']:
+            self.assertIsInstance(first['avg_price_wan'], (int,float))
+            self.assertTrue(first.get('source'))
+            if first.get('range_wan'):
                 self.assertLessEqual(first['range_wan'][0], first['avg_price_wan'])
                 self.assertLessEqual(first['avg_price_wan'], first['range_wan'][1])
-        self.assertIsNone(next(row for row in rows if row['id'] == 'sh-jingwei')['historical_peak_range_wan'])
-        self.assertEqual(next(row for row in rows if row['id'] == 'hz-efc')['reference_drawdown_pct'], -56)
+        by_id={row['id']:row for row in rows}
+        renheng=by_id['sh-renheng']
+        self.assertEqual(renheng['name'],'仁恒河滨花园')
+        self.assertEqual(renheng['built_years'],[2004,2006])
+        self.assertEqual(renheng['households'],1740)
+        self.assertEqual(renheng['greening_rate_pct'],68.5)
+        self.assertEqual(renheng['floor_area_ratio'],2.69)
+        reference=renheng['monthly_transactions'][0]
+        self.assertEqual(reference['source_kind'],'fangjian')
+        self.assertEqual(reference['observed_through'],'2026-11-29')
+        self.assertEqual(reference['avg_price_cny_sqm'],95356)
+        self.assertEqual(reference['half_year_change_pct'],-5.71)
+        self.assertEqual(reference['heat_score'],309)
+        for key, drawdown in [('sh-jingwei',-23),('sh-tangchen',-29),('sh-renheng',-27),('hz-feicuicheng',-36)]:
+            self.assertEqual(by_id[key]['reference_drawdown_pct'],drawdown)
 
     def test_notes_and_local_payload_parity(self):
         docs = load('docs/dashboard_data.json')

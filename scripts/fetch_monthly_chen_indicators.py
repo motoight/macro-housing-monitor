@@ -10,7 +10,7 @@ import argparse, calendar, concurrent.futures as cf, csv, datetime as dt
 import hashlib, io, json, math, os, re, shutil, subprocess, threading, time
 from pathlib import Path
 from urllib.parse import urljoin
-from history_store import load_json, is_sealed_year, restore_households, update_history
+from history_store import CIH_CITIES, CIH_URL, load_json, is_sealed_year, restore_households, update_history
 import requests
 from bs4 import BeautifulSoup
 
@@ -35,6 +35,46 @@ def compact(text):return re.sub(r'\s+','',str(text)).replace('（','(').replace(
 def month_shift(period,n):
  y,m=map(int,period[:7].split('-'));z=y*12+m-1+n
  return '%04d-%02d'%(z//12,z%12+1)
+
+def parse_cih_esf_html(html):
+ """Extract only published observations from CIH's JSON-valued script."""
+ match=re.search(r'window\.__INITIAL_STATE__\s*=\s*(?=\{)',html)
+ if not match:raise ValueError('中指网页缺少内嵌指数数据')
+ state,_=json.JSONDecoder().raw_decode(html,match.end())
+ data=state['data']
+
+ def month(raw):
+  parts=re.fullmatch(r'(\d{4})(?:[-.]|年)(0?[1-9]|1[0-2])月?',str(raw))
+  if not parts:raise ValueError(f'中指月份格式异常：{raw}')
+  return f'{parts[1]}-{int(parts[2]):02d}'
+
+ def observation(row):
+  values={}
+  for field in ('average','median','averageHuanBi','averageTongBi'):
+   raw=row[field]
+   value=number(raw) if not isinstance(raw,bool) else None
+   if value is None or not math.isfinite(value) or (field in ('average','median') and value<=0):
+    raise ValueError(f'中指指标字段无效：{field}')
+   values[field]=value
+  return {'period':month(row['date']),**values}
+
+ period=month(data['topInfoDate'])
+ national=sorted(map(observation,data['chartData']),key=lambda row:row['period'])
+ expected=[month_shift(period,offset) for offset in range(-11,1)]
+ if [row['period'] for row in national]!=expected:
+  raise ValueError('中指全国序列没有连续覆盖最新12个月')
+ cities={}
+ for row in data['cityIndexInfo']:
+  city=str(row['city']).strip().removesuffix('市')
+  if city not in CIH_CITIES:continue
+  record=observation(row)
+  if city in cities or record['period']!=period:
+   raise ValueError(f'中指城市当期记录重复或错期：{city}')
+  cities[city]=record
+ if set(cities)!=set(CIH_CITIES):
+  raise ValueError('中指城市缺失：'+ '、'.join(city for city in CIH_CITIES if city not in cities))
+ return {'status':'OK','source':CIH_URL,'period':period,'national':national,'cities':cities}
+
 
 def html_tables(content):
  """Expand rowspan/colspan to preserve PBOC year/month column alignment."""
@@ -280,6 +320,19 @@ class Collector:
  def safe(self,key,fn):
   try:fn()
   except Exception as e:self.fail(key,'see source_probes',e)
+ def cih_esf(self):
+  try:
+   response=self.get('cih_esf_100',CIH_URL)
+   block=parse_cih_esf_html(response.content.decode('utf-8-sig'))
+   if block['period']>self.cutmonth:raise ValueError('中指当期比指定观察月更新')
+   print('[CIH] '+json.dumps({'period':block['period'],'national_months':len(block['national']),
+     'cities':len(block['cities']),'source':CIH_URL},ensure_ascii=False),flush=True)
+  except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+   block={'status':'NEED_WEB','source':CIH_URL,'reason':str(error)[:350]}
+   print('[CIH] '+block['reason'],flush=True)
+  self.series['cih_esf_100']=block
+  return block
+
  def macro(self):
   specifications=[('money','RPT_ECONOMY_CURRENCY_SUPPLY'),('gdp','RPT_ECONOMY_GDP'),('cpi','RPT_ECONOMY_CPI'),('ppi','RPT_ECONOMY_PPI'),('confidence','RPT_ECONOMY_FAITH_INDEX'),('lpr','RPTA_WEB_RATE'),]
   sorters={'lpr':'TRADE_DATE','bond':'SOLAR_DATE','margin':'DIM_DATE'}
@@ -677,7 +730,7 @@ class Collector:
   return out
  def run(self):
   # Independent modules; household/GDP calculations wait for both source modules.
-  for key,fn in [('macro',self.macro),('households',self.households),('gdp_ratios',self.gdp_and_ratios),('tsf',self.tsf),('official_web',self.official_web),('supplements',self.supplements),('official_v2',self.official_v2)]:
+  for key,fn in [('macro',self.macro),('households',self.households),('gdp_ratios',self.gdp_and_ratios),('tsf',self.tsf),('official_web',self.official_web),('supplements',self.supplements),('official_v2',self.official_v2),('cih_esf_100',self.cih_esf)]:
    self.safe('module_'+key,fn)
    print('[DONE]',key,flush=True)
   from housing_v3 import housing_history,derived_national_history

@@ -33,8 +33,11 @@
       "location": "宝山上大",
       "tier": "刚需",
       "profile": "刚需/刚改大盘",
-      "historical_peak_range_wan": null,
-      "reference_drawdown_pct": null,
+      "historical_peak_range_wan": [
+        6.0,
+        6.5
+      ],
+      "reference_drawdown_pct": -23,
       "monthly_transactions": [
         {
           "period": "2026-12",
@@ -50,7 +53,8 @@
             5.7
           ]
         }
-      ]
+      ],
+      "historical_peak_note": "2021–2022年"
     },
     {
       "id": "sh-zhongyuan",
@@ -84,12 +88,15 @@
       "location": "浦东张江",
       "tier": "品质改善",
       "profile": "产业/学区改善",
-      "historical_peak_range_wan": null,
-      "reference_drawdown_pct": null,
+      "historical_peak_range_wan": [
+        12.0,
+        13.5
+      ],
+      "reference_drawdown_pct": -29,
       "monthly_transactions": [
         {
           "period": "2026-12",
-          "avg_price_wan": null,
+          "avg_price_wan": 9.0,
           "range_wan": [
             8.0,
             10.0
@@ -101,32 +108,40 @@
             11.4
           ]
         }
-      ]
+      ],
+      "historical_peak_note": "2021年 · 三期核心 13–14 万/㎡"
     },
     {
       "id": "sh-renheng",
-      "name": "仁恒河滨城",
+      "name": "仁恒河滨花园",
       "city": "上海",
-      "location": "浦东联洋",
+      "location": "长宁天山",
       "tier": "品质改善",
-      "profile": "核心品质改善",
+      "profile": "品质改善",
       "historical_peak_range_wan": [
-        14.0,
-        15.0
+        12.5,
+        13.5
       ],
-      "reference_drawdown_pct": -31,
+      "reference_drawdown_pct": -27,
       "monthly_transactions": [
         {
-          "period": "2026-12",
-          "avg_price_wan": 10.0,
-          "range_wan": [
-            9.8,
-            10.2
-          ],
-          "source": "公开平台基准（后续切换房见成交均价）",
-          "source_kind": "public_reference"
+          "period": "2026-11",
+          "avg_price_wan": 9.54,
+          "avg_price_cny_sqm": 95356,
+          "half_year_change_pct": -5.71,
+          "heat_score": 309,
+          "source": "房见小程序实测截图（截止 2026-11-29）",
+          "source_kind": "fangjian",
+          "observed_through": "2026-11-29"
         }
-      ]
+      ],
+      "built_years": [
+        2004,
+        2006
+      ],
+      "households": 1740,
+      "greening_rate_pct": 68.5,
+      "floor_area_ratio": 2.69
     },
     {
       "id": "hz-feicuicheng",
@@ -139,11 +154,11 @@
         4.2,
         4.8
       ],
-      "reference_drawdown_pct": null,
+      "reference_drawdown_pct": -36,
       "monthly_transactions": [
         {
           "period": "2026-12",
-          "avg_price_wan": null,
+          "avg_price_wan": 2.9,
           "range_wan": [
             2.5,
             3.5
