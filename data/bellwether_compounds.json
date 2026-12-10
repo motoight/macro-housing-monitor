@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "compounds": [
+    {
+      "id": "sh-kangcheng",
+      "name": "上海康城",
+      "city": "上海",
+      "location": "闵行莘庄",
+      "tier": "刚需",
+      "profile": "远郊刚需",
+      "historical_peak_range_wan": [
+        5.5,
+        6.0
+      ],
+      "reference_drawdown_pct": -47,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": 3.05,
+          "range_wan": [
+            2.8,
+            3.3
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference"
+        }
+      ]
+    },
+    {
+      "id": "sh-jingwei",
+      "name": "经纬城市绿洲（经纬阳光城）",
+      "city": "上海",
+      "location": "宝山上大",
+      "tier": "刚需",
+      "profile": "刚需/刚改大盘",
+      "historical_peak_range_wan": null,
+      "reference_drawdown_pct": null,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": 4.8,
+          "range_wan": [
+            4.3,
+            5.3
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference",
+          "listing_range_wan": [
+            4.6,
+            5.7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sh-zhongyuan",
+      "name": "中远两湾城",
+      "city": "上海",
+      "location": "普陀内环",
+      "tier": "刚改",
+      "profile": "内环刚改",
+      "historical_peak_range_wan": [
+        9.5,
+        10.5
+      ],
+      "reference_drawdown_pct": -34,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": 6.6,
+          "range_wan": [
+            6.0,
+            7.2
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference"
+        }
+      ]
+    },
+    {
+      "id": "sh-tangchen",
+      "name": "张江汤臣豪园",
+      "city": "上海",
+      "location": "浦东张江",
+      "tier": "品质改善",
+      "profile": "产业/学区改善",
+      "historical_peak_range_wan": null,
+      "reference_drawdown_pct": null,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": null,
+          "range_wan": [
+            8.0,
+            10.0
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference",
+          "full_range_wan": [
+            6.3,
+            11.4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sh-renheng",
+      "name": "仁恒河滨城",
+      "city": "上海",
+      "location": "浦东联洋",
+      "tier": "品质改善",
+      "profile": "核心品质改善",
+      "historical_peak_range_wan": [
+        14.0,
+        15.0
+      ],
+      "reference_drawdown_pct": -31,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": 10.0,
+          "range_wan": [
+            9.8,
+            10.2
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference"
+        }
+      ]
+    },
+    {
+      "id": "hz-feicuicheng",
+      "name": "绿城翡翠城",
+      "city": "杭州",
+      "location": "余杭闲林",
+      "tier": "刚需",
+      "profile": "城西超级刚需/次新",
+      "historical_peak_range_wan": [
+        4.2,
+        4.8
+      ],
+      "reference_drawdown_pct": null,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": null,
+          "range_wan": [
+            2.5,
+            3.5
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference",
+          "phase_prices": [
+            {
+              "label": "一二期",
+              "range_wan": [
+                2.5,
+                2.5
+              ],
+              "approx": true
+            },
+            {
+              "label": "三四期次新",
+              "range_wan": [
+                3.0,
+                3.5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hz-efc",
+      "name": "欧美金融城 EFC（70年住宅）",
+      "city": "杭州",
+      "location": "未来科技城",
+      "tier": "刚改",
+      "profile": "产业刚改",
+      "historical_peak_range_wan": [
+        5.5,
+        6.0
+      ],
+      "reference_drawdown_pct": -56,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": 2.5,
+          "range_wan": [
+            2.3,
+            2.7
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference"
+        }
+      ]
+    },
+    {
+      "id": "hz-yangliujun",
+      "name": "地铁绿城杨柳郡",
+      "city": "杭州",
+      "location": "上城艮北",
+      "tier": "刚改",
+      "profile": "主城 TOD 保值刚改",
+      "historical_peak_range_wan": [
+        6.5,
+        7.0
+      ],
+      "reference_drawdown_pct": -30,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": 4.7,
+          "range_wan": [
+            4.5,
+            4.9
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference"
+        }
+      ]
+    },
+    {
+      "id": "hz-chengpin",
+      "name": "保利澄品",
+      "city": "杭州",
+      "location": "萧山奥体",
+      "tier": "品质改善",
+      "profile": "核心品质改善",
+      "historical_peak_range_wan": [
+        10.0,
+        11.0
+      ],
+      "reference_drawdown_pct": -33,
+      "monthly_transactions": [
+        {
+          "period": "2026-12",
+          "avg_price_wan": 7.0,
+          "range_wan": [
+            6.5,
+            7.5
+          ],
+          "source": "公开平台基准（后续切换房见成交均价）",
+          "source_kind": "public_reference"
+        }
+      ]
+    }
+  ]
+}

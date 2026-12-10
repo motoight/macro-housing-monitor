@@ -9,11 +9,25 @@ def render_dashboard(payload):
  template=(ROOT/'scripts/dashboard_template.html').read_text(encoding='utf-8')
  inline=json.dumps(payload,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
  if template.count('__INLINE_DASHBOARD_JSON__')!=1:raise ValueError('Template inline data marker must occur once')
- return template.replace('__INLINE_DASHBOARD_JSON__',inline)
+ score=(ROOT/'scripts/cycle_score.js').read_text(encoding='utf-8')
+ return template.replace('__INLINE_CYCLE_SCORE__',score).replace('__INLINE_DASHBOARD_JSON__',inline)
+
+def refresh_local_libraries(payload,root=ROOT):
+ for key, default in [('cross_validation_series',{}),('research_notes',{'notes':[]}),
+                      ('bellwether_compounds',{'compounds':[]})]:
+  payload[key]=load_json(root/'data'/f'{key}.json', payload.get(key,default))
+ return payload
+
+def write_dashboard(payload,root=ROOT):
+ rendered=render_dashboard(payload)
+ atomic_json(root/'data/public_latest.json',payload)
+ atomic_json(root/'docs/dashboard_data.json',payload)
+ (root/'docs/index.html').write_text(rendered,encoding='utf-8')
+ return payload
 
 def publish_snapshot(snapshot,root=ROOT,corporate=None):
  from dashboard_payload import build_payload
- payload=build_payload(snapshot,root);public=payload
+ payload=build_payload(snapshot,root)
  current_ok=payload['summary']['counts']['OK'];errors=payload['summary']['counts']['ERROR']
  if errors or current_ok<50:
   raise RuntimeError('Source-quality gate rejected build: OK=%s ERROR=%s. Existing public files remain unchanged; good history retained.'%(current_ok,errors))
@@ -21,18 +35,12 @@ def publish_snapshot(snapshot,root=ROOT,corporate=None):
  corporate=corporate or load_json(root/'data/history/corporate_earnings_history.json',{})
  corporate={k:v for k,v in corporate.items() if k!='raw_quarters'}
  payload=enrich(payload,snapshot,root,corporate)
- public=payload
- rendered=render_dashboard(payload)
- # All validation precedes replacing existing public artifacts.
- atomic_json(root/'data/public_latest.json',public)
- atomic_json(root/'docs/dashboard_data.json',payload)
- (root/'docs/index.html').write_text(rendered,encoding='utf-8')
- return payload
+ return write_dashboard(refresh_local_libraries(payload,root),root)
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--build-only',action='store_true',help='Render local dashboard JSON only; no network requests');g=parser.add_mutually_exclusive_group();g.add_argument('--full-refresh',action='store_true');g.add_argument('--incremental',action='store_true');parser.add_argument('--as-of',default=dt.date.today().isoformat());a=parser.parse_args();mode='full-refresh' if a.full_refresh else 'incremental';started=time.monotonic()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--build-only',action='store_true',help='Refresh local libraries and render the cached dashboard; no network requests');g=parser.add_mutually_exclusive_group();g.add_argument('--full-refresh',action='store_true');g.add_argument('--incremental',action='store_true');parser.add_argument('--as-of',default=dt.date.today().isoformat());a=parser.parse_args();mode='full-refresh' if a.full_refresh else 'incremental';started=time.monotonic()
  if a.build_only:
-  payload=load_json(ROOT/'docs/dashboard_data.json',{});(ROOT/'docs/index.html').write_text(render_dashboard(payload),encoding='utf-8');print('BUILD_ONLY_OK');return
+  payload=load_json(ROOT/'docs/dashboard_data.json',{});write_dashboard(refresh_local_libraries(payload));print('BUILD_ONLY_OK');return
  command=[sys.executable,str(ROOT/'scripts/fetch_monthly_chen_indicators.py'),'--'+mode,'--as-of',a.as_of]
  run=subprocess.run(command,cwd=ROOT)
  if run.returncode:raise SystemExit(run.returncode)

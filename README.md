@@ -1,4 +1,4 @@
-# 中国核心城市楼市周期观察 · V3
+# 中国核心城市楼市周期观察 · V4.2
 
 本地 / GitHub Pages 均可打开的纯宏观与楼市观察看板。仓库不包含个人账户、持仓、日记、密钥或付费内容。此轮仅本地生成，未经审核不推送。
 
@@ -8,6 +8,7 @@
 python3 -m pip install -r requirements.txt
 python3 scripts/update_and_build.py --full-refresh
 python3 scripts/update_and_build.py --incremental
+python3 scripts/update_and_build.py --build-only
 python3 -m unittest discover -s tests
 python3 scripts/check_dashboard.py
 python3 scripts/verify_browser.py
@@ -23,7 +24,7 @@ python3 scripts/verify_browser.py
 - 流动性、通胀、名义/实际GDP、居民信心与储户问卷。
 - 全国供给出清，默认折叠的来源审计明细。
 
-图表支持范围选择、精确期间悬浮数据、十字准线、图例开关、零轴/阈值。默认暖纸白，支持本地记忆深色模式。
+图表支持范围选择、精确期间悬浮数据、十字准线、图例开关、零轴/阈值。默认炭黑，支持本地记忆纸白浅色模式。
 
 ## 数据边界
 
@@ -39,3 +40,10 @@ python3 scripts/verify_browser.py
 `data/history/indicators_history.json` 按指标/期间幂等upsert，失败值不覆盖成功历史。封账全国年度不重拉；京沪已入库旧月不重拉，增量仅更新最新1–2月（北京年表文件包含该年全部月列）。内地价格接口加最新两月过滤；香港官方仅提供整张累计XLS，因此每轮下载4个文件，文件内已封账记录幂等合并，不能声称按月网络增量。
 
 抓取错误通过逐模块容错记录；发布质量门禁失败保留原页面。海外Actions访问国内官网失败时，可本地更新后人工推送已验证轻量JSON和docs。原始缓存、运行日志、截图不入Git。GitHub Actions提供手动及月度更新模板，不自动创建仓库。
+
+### V4.2 本地增量库
+
+- 手记追加到 `data/research_notes.json` 的 `notes`，以 `timestamp` 或 `date` 倒序展示，最新一条默认展开。
+- 沪杭网签按年月追加到 `data/cross_validation_series.json`，约数记录写 `"approx": true`。
+- 房见记录按楼盘追加到 `data/bellwether_compounds.json` 的 `monthly_transactions`，填入 `period`、`avg_price_wan`、`range_wan` 和 `source`，并标记 `"source_kind": "fangjian"`。累计三个不同月份后展示走势。
+- 执行 `python3 scripts/update_and_build.py --build-only` 可从本地库及现有宏观快照重建看板。综合评分在加载时从快照计算，具体分值和当前证据见评分弹窗。

@@ -196,18 +196,81 @@ h2{font-size:20px}
 .formula-modal{padding:16px}
 }
 @media(max-width:420px){.sme-blocks{grid-template-columns:1fr}}
-</style></head><body><main class="wrap"><header class="masthead"><div class="topline"><div class="eyebrow">CHINA HOUSING CYCLE MONITOR</div><button id="theme">☀ 纸白浅色</button></div><h1>中国核心城市楼市周期观察</h1><p class="subtitle">居民杠杆修复 · 收入与信心验证 · 七城量价拐点</p><div class="dateline"><span id="asof"></span><span id="coverage"></span></div><div class="semantic"><span><i class="dot good"></i>绿 / 青＝偏有利、企稳</span><span><i class="dot bad"></i>红＝偏不利、警戒</span><span><i class="dot neutral"></i>灰＝中性 / 待确认</span></div></header><nav class="nav"><a href="#signals">00 周期诊断</a><a href="#national">01 居民杠杆</a><a href="#income">02 收入修复</a><a href="#macro">03 信心流动性</a><a href="#cities">04 七城量价</a><a href="#supply">05 供给出清</a></nav><section id="signals"><div class="diagnosis"><div class="card-head"><h3>一句话看懂当前楼市</h3><span class="badge" id="regime"></span></div><ol id="verdicts"></ol></div><div class="card-head matrix-head"><h3>信号总览矩阵</h3><span id="signal-count" class="card-kicker"></span></div><div class="matrix" id="matrix"></div></section><section id="national" class="section"><div class="section-heading"><div><div class="section-number">01 / CYCLE EVIDENCE</div><h2>居民杠杆修复 · 周期的地基</h2></div></div><div class="card"><div class="card-head"><h3>居民杠杆率与储蓄倾向</h3><button class="info" data-info="national">ⓘ 公式与预警线</button></div><div class="tabs" id="national-tabs"><button class="active" data-v="leverage">狭义 / 公积金校准广义</button><button data-v="ratio">居民悲观指数 ≠ 杠杆率</button><button data-v="deleveraging">月度去杠杆三线</button></div><div id="national-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 债务增速持续低于名义GDP或收入增速，家庭债务负担才在下降。</p><div id="leverage-note" class="chart-note"></div><div id="mlt-wrap" class="hidden"><div class="mini-heading">住户中长期贷款余额月差 · 万亿元</div><div id="mlt-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 月差连续转强，才说明住户中长期贷款余额可能开始回升。</p></div></div><div class="mt"><div class="card"><div class="card-head"><h3>沪京住户扩表意愿 · 近24个月</h3><button class="info" data-info="regional">ⓘ 公式与预警线</button></div><div class="tabs" id="regional-tabs"><button class="active" data-v="loan_yoy">住户贷款同比</button><button data-v="demand_yoy">活期存款同比</button><button data-v="term_share">定期占比</button></div><div id="regional-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 先看贷款同比止跌，再看活期是否跟上、定期占比是否回落。</p><div id="sz-flow" class="flow"></div></div></div></section><section id="income" class="section"><div class="section-heading"><div><div class="section-number">02 / CYCLE EVIDENCE</div><h2>居民收入修复 · 需求的引擎</h2></div></div><div class="grid2"><div class="card"><div class="card-head"><h3>指数成分企业 · 季度收入与盈利</h3><button class="info" data-info="income">ⓘ 公式与预警线</button></div><div class="tabs" id="earn-index"><button class="active" data-v="000300">沪深300</button><button data-v="000905">中证500</button></div><div class="tabs" id="earn-scope"><button class="active" data-v="excluding_insurance_nonbank">剔保险及非银（含银行）</button><button data-v="full">全口径</button><button data-v="nonfinancial">完全非金融</button></div><div id="earn-warning"></div><div id="earn-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 先看剔保险及非银营收是否连续改善，再用利润和行业贡献验证。</p><div class="chart-note" id="earn-note"></div><div class="tabs" id="attr-tabs"><button class="active" data-v="profit">利润行业归因</button><button data-v="revenue">营收行业归因</button></div><div class="attr-list" id="attribution"></div></div><div class="card"><div class="card-head"><h3>收入的多源交叉验证</h3><button class="info" data-info="cross-income">ⓘ 公式与预警线</button></div><span class="tag-manual">高校调研 · 北大×蚂蚁</span><div id="sme-chart" class="sme-visual"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 营收跌幅收窄后，观察经营信心能否持续站上50。</p><div id="gdp-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 名义增速能反映现价收入环境，和实际增速并看可观察物价拖累。</p><div id="income-extra" class="chart-note"></div></div></div></section><section id="macro" class="section"><div class="section-heading"><div><div class="section-number">03 / LIQUIDITY & EXPECTATIONS</div><h2>居民信心修复与流动性 · 扳机</h2></div><span>流动性传导到资产负债表需要时间</span></div><div class="grid2"><div class="card"><div class="card-head"><h3>货币流动性与物价</h3><button class="info" data-info="macro">ⓘ 公式与预警线</button></div><div class="tabs" id="macro-tabs"><button class="active" data-v="money">M2 / M1 / 剪刀差</button><button data-v="inflation">CPI / PPI</button><button data-v="gdp">名义 / 实际 GDP</button></div><div id="macro-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> M2贴近7%时，结合M1增速和物价看资金是否进入经营与支出。</p><div id="macro-extra" class="bottom-caption"></div></div><div class="card"><div class="card-head"><h3>消费者信心与储户预期</h3><button class="info" data-info="confidence">ⓘ 公式与预警线</button></div><div id="confidence-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 信心回升若伴随看跌和储蓄意愿下降，居民预期才可能转暖。</p><div id="survey" class="survey"></div></div></div></section>
-<section id="cities" class="section"><div class="section-heading"><div><div class="section-number">04 / CYCLE EVIDENCE</div><h2>七城量价周期 · 发现第二只脚</h2></div></div><div class="card"><div class="card-head"><h3>七城四象限周期时钟</h3><button class="info" data-info="clock">ⓘ 公式与预警线</button></div><div class="clock-controls"><button id="play">▶ 播放</button><input id="timeline" type="range" min="0" value="23"><strong id="clock-period"></strong></div><div id="clock"></div><div id="quadrant-list" class="quadrant-list"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 从左下进入左上代表短期动量先转正，连续数月走强再用成交验证。</p><div class="chart-note">点击城市圆点聚焦轨迹，再点一次恢复全部。</div></div><div class="mt"><div class="card"><div class="card-head"><h3>七城价格周期 · 各自见顶，同尺对照</h3><button class="info" data-info="cities">ⓘ 公式与预警线</button></div><div class="cycle-note" id="city-scope"></div><div class="tabs" id="city-tabs"><button class="active" data-v="price">各自峰值 = 100</button><button data-v="aligned">T=0 见顶对齐</button><button data-v="mom">月度环比 %</button></div><div id="city-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 先比较各城距自身峰值多远，再看二次回踩能否守住前低。</p><div id="city-strip" class="city-strip"></div></div></div><div class="grid2 mt"><div class="card"><div class="card-head"><h3>香港官方 RVD · 先行出清标本</h3><button class="info" data-info="hk">ⓘ 公式与预警线</button></div><div class="tabs" id="hk-tabs"><button class="active" data-v="indices">售价 / 租金</button><button data-v="yield">租金回报率</button><button data-v="volume">成交宗数</button></div><div id="hk-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 成交先回暖，若售价企稳且租金有韧性，出清信号才更明确。</p><div class="mini-heading">上海租售利差标尺</div><div id="yield-ruler" class="metric-ruler"></div><div id="contracts" class="bottom-caption"></div></div><div class="card"><div class="card-head"><h3>真实成交双轨校准与高频温度计</h3><button class="info" data-info="cross-housing">ⓘ 公式与预警线</button></div><h3>双轨对照</h3><div id="dual-comparison" class="dual-compare"></div><div id="dual-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 样本跌幅持续收窄时，用网签量价验证二次回踩能否守住前低。</p><div id="dual-summary" class="chart-note"></div><div id="contracts-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 已录入月份用柱表示，用2万套线判断成交是否活跃。</p><div class="pending">北京月网签：待追加，参考线 1.5万套。<br>北京链家周末成交：待追加，参考 800 / 1000 / 1200 套。<br>跌涨比：待追加，参考 10 / 16–20；沪京周带看量待追加。</div></div></div></section><section id="supply" class="section"><div class="section-heading"><div><div class="section-number">05 / SUPPLY CLEARING</div><h2>供给出清，观察底部的另一面</h2></div><button class="info" data-info="supply">ⓘ 公式与预警线</button></div><div class="card"><div id="supply-bars" class="supply"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 新开工收缩后，看销售面积和销售额能否同时改善。</p></div><details class="card audit mt" id="audit"><summary>全量宏观与楼市数据 · <span id="audit-count"></span></summary><div class="filters"><input id="search" placeholder="搜索指标、城市或口径"><select id="status"><option value="">全部状态</option><option>OK</option><option>NEED_WEB</option><option>ERROR</option><option>MANUAL</option><option>USER_PROVIDED</option></select></div><div class="table-wrap"><table><thead><tr><th>指标 / 口径</th><th>值</th><th>期间</th><th>状态</th><th>来源</th></tr></thead><tbody id="audit-body"></tbody></table></div></details></section><footer class="footer"><span>CHINA HOUSING CYCLE MONITOR · V4.1</span><span>按实际所属期间观察，不把滞后数据当作实时读数。</span></footer></main><dialog id="formula-modal" class="formula-modal" aria-labelledby="formula-title"><div class="card-head"><div><div class="card-kicker">公式与预警线</div><h2 id="formula-title"></h2></div><form method="dialog"><button type="submit" autofocus>关闭</button></form></div><div id="formula-body"></div></dialog><script>window.__DASHBOARD_DATA__=__INLINE_DASHBOARD_JSON__;</script><script>'use strict';
+
+.diagnosis-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px}
+.diagnosis-grid .diagnosis ol{grid-template-columns:1fr;gap:7px}
+.score-card{min-width:0}
+.score-heading{display:flex;flex-wrap:wrap;align-items:start;justify-content:space-between;gap:5px 8px}
+.score-heading h3{line-height:1.4}
+.score-total{display:flex;gap:10px;align-items:baseline;margin:10px 0 12px}
+.score-total strong{font-size:42px;line-height:1;letter-spacing:-.05em}
+.score-total span{color:var(--muted)}
+.score-total #cycle-stage{color:var(--blue);font-weight:650}
+.score-dimensions{display:grid;gap:10px}
+.score-dimension div{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.score-dimension progress{display:block;width:100%;height:5px;margin-top:5px;border:0;border-radius:4px;background:var(--line);accent-color:var(--tone)}
+.score-dimension progress::-webkit-progress-bar{background:var(--line);border-radius:4px}
+.score-dimension progress::-webkit-progress-value{background:var(--tone);border-radius:4px}
+.score-dimension.good{--tone:var(--green)}
+.score-dimension.neutral{--tone:var(--blue)}
+.score-dimension.bad{--tone:var(--red)}
+.score-dimension.bad strong{color:var(--red)}
+.score-rules span{display:block;color:var(--muted);font-size:11px}
+.research-entry{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.research-entry summary{cursor:pointer;color:var(--ink);font-size:13px}
+.research-entry time{color:var(--muted);margin:0 8px 0 4px}
+.research-body{margin-top:10px;color:var(--muted);font-size:13px;max-width:1000px}
+.research-body h4{color:var(--ink);margin:9px 0 3px}
+.research-body p{margin:0 0 7px}
+.research-body p strong{color:var(--ink)}
+.research-chain{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;padding:8px 11px;margin:6px 0;list-style:none;border-left:2px solid var(--blue);background:var(--soft);color:var(--ink);font-size:12px}
+.research-chain li:not(:last-child)::after{content:'→';color:var(--blue);margin-left:9px}
+.compound-summary{color:var(--muted);font-size:12px;margin:8px 0}
+.compound-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.compound-tier>h4{font-size:12px;color:var(--blue);margin:0 0 5px}
+.compound-card{min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:8px}
+.compound-card h5{font-size:14px;margin:0 0 3px}
+.compound-card p{font-size:11px;color:var(--muted);margin:2px 0}
+.compound-price{display:block;font-size:16px}
+.compound-drop{display:flex;justify-content:space-between;gap:7px;margin-top:5px;font-size:11px}
+.compound-drop strong{color:var(--red)}
+.compound-card .bar-track{background:var(--line);margin:4px 0 5px}
+.compound-source{overflow-wrap:anywhere}
+@media(max-width:800px){
+ .diagnosis-grid,.compound-tiers{grid-template-columns:1fr}
+ .research-entry time{margin-right:5px}
+ .research-chain{display:block}
+ .research-chain li:not(:last-child)::after{content:'↓'}
+}
+</style></head><body><main class="wrap"><header class="masthead"><div class="topline"><div class="eyebrow">CHINA HOUSING CYCLE MONITOR</div><button id="theme">☀ 纸白浅色</button></div><h1>中国核心城市楼市周期观察</h1><p class="subtitle">居民杠杆修复 · 收入与信心验证 · 七城量价拐点</p><div class="dateline"><span id="asof"></span><span id="coverage"></span></div><div class="semantic"><span><i class="dot good"></i>绿 / 青＝偏有利、企稳</span><span><i class="dot bad"></i>红＝偏不利、警戒</span><span><i class="dot neutral"></i>灰＝中性 / 待确认</span></div></header><nav class="nav"><a href="#signals">00 周期诊断</a><a href="#national">01 居民杠杆</a><a href="#income">02 收入修复</a><a href="#macro">03 信心流动性</a><a href="#cities">04 七城量价</a><a href="#supply">05 供给出清</a></nav><section id="signals"><div class="diagnosis-grid"><div class="diagnosis"><div class="card-head"><h3>一句话看懂当前楼市</h3><span class="badge" id="regime"></span></div><ol id="verdicts"></ol></div>
+<section class="card score-card" aria-labelledby="score-title"><div class="score-heading"><h3 id="score-title">走出通缩 · 周期修复综合评分卡</h3><button class="info" data-info="score">ⓘ 评分规则</button></div><div class="score-total"><strong id="cycle-total"></strong><span>/ 100</span><span id="cycle-stage"></span></div><div id="cycle-dimensions" class="score-dimensions"></div></section></div>
+<section id="research-notes" class="card mt"><h3>周期思考手记</h3><div id="notes-list"></div></section>
+<div class="card-head matrix-head"><h3>信号总览矩阵</h3><span id="signal-count" class="card-kicker"></span></div><div class="matrix" id="matrix"></div></section><section id="national" class="section"><div class="section-heading"><div><div class="section-number">01 / CYCLE EVIDENCE</div><h2>居民杠杆修复 · 周期的地基</h2></div></div><div class="card"><div class="card-head"><h3>居民杠杆率与储蓄倾向</h3><button class="info" data-info="national">ⓘ 公式与预警线</button></div><div class="tabs" id="national-tabs"><button class="active" data-v="leverage">狭义 / 公积金校准广义</button><button data-v="ratio">居民悲观指数 ≠ 杠杆率</button><button data-v="deleveraging">月度去杠杆三线</button></div><div id="national-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 债务增速持续低于名义GDP或收入增速，家庭债务负担才在下降。</p><div id="leverage-note" class="chart-note"></div><div id="mlt-wrap" class="hidden"><div class="mini-heading">住户中长期贷款余额月差 · 万亿元</div><div id="mlt-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 月差连续转强，才说明住户中长期贷款余额可能开始回升。</p></div></div><div class="mt"><div class="card"><div class="card-head"><h3>沪京住户扩表意愿 · 近24个月</h3><button class="info" data-info="regional">ⓘ 公式与预警线</button></div><div class="tabs" id="regional-tabs"><button class="active" data-v="loan_yoy">住户贷款同比</button><button data-v="demand_yoy">活期存款同比</button><button data-v="term_share">定期占比</button></div><div id="regional-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 先看贷款同比止跌，再看活期是否跟上、定期占比是否回落。</p><div id="sz-flow" class="flow"></div></div></div></section><section id="income" class="section"><div class="section-heading"><div><div class="section-number">02 / CYCLE EVIDENCE</div><h2>居民收入修复 · 需求的引擎</h2></div></div><div class="grid2"><div class="card"><div class="card-head"><h3>指数成分企业 · 季度收入与盈利</h3><button class="info" data-info="income">ⓘ 公式与预警线</button></div><div class="tabs" id="earn-index"><button class="active" data-v="000300">沪深300</button><button data-v="000905">中证500</button></div><div class="tabs" id="earn-scope"><button class="active" data-v="excluding_insurance_nonbank">剔保险及非银（含银行）</button><button data-v="full">全口径</button><button data-v="nonfinancial">完全非金融</button></div><div id="earn-warning"></div><div id="earn-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 先看剔保险及非银营收是否连续改善，再用利润和行业贡献验证。</p><div class="chart-note" id="earn-note"></div><div class="tabs" id="attr-tabs"><button class="active" data-v="profit">利润行业归因</button><button data-v="revenue">营收行业归因</button></div><div class="attr-list" id="attribution"></div></div><div class="card"><div class="card-head"><h3>收入的多源交叉验证</h3><button class="info" data-info="cross-income">ⓘ 公式与预警线</button></div><span class="tag-manual">高校调研 · 北大×蚂蚁</span><div id="sme-chart" class="sme-visual"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 营收跌幅收窄后，观察经营信心能否持续站上50。</p><div id="gdp-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 名义增速能反映现价收入环境，和实际增速并看可观察物价拖累。</p><div id="income-extra" class="chart-note"></div></div></div></section><section id="macro" class="section"><div class="section-heading"><div><div class="section-number">03 / LIQUIDITY & EXPECTATIONS</div><h2>居民信心修复与流动性 · 扳机</h2></div><span>流动性传导到资产负债表需要时间</span></div><div class="grid2"><div class="card"><div class="card-head"><h3>货币流动性与物价</h3><button class="info" data-info="macro">ⓘ 公式与预警线</button></div><div class="tabs" id="macro-tabs"><button class="active" data-v="money">M2 / M1 / 剪刀差</button><button data-v="inflation">CPI / PPI</button><button data-v="gdp">名义 / 实际 GDP</button></div><div id="macro-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> M2贴近7%时，结合M1增速和物价看资金是否进入经营与支出。</p><div id="macro-extra" class="bottom-caption"></div></div><div class="card"><div class="card-head"><h3>消费者信心与储户预期</h3><button class="info" data-info="confidence">ⓘ 公式与预警线</button></div><div id="confidence-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 信心回升若伴随看跌和储蓄意愿下降，居民预期才可能转暖。</p><div id="survey" class="survey"></div></div></div></section>
+<section id="cities" class="section"><div class="section-heading"><div><div class="section-number">04 / CYCLE EVIDENCE</div><h2>七城量价周期 · 发现第二只脚</h2></div></div><div class="card"><div class="card-head"><h3>七城四象限周期时钟</h3><button class="info" data-info="clock">ⓘ 公式与预警线</button></div><div class="clock-controls"><button id="play">▶ 播放</button><input id="timeline" type="range" min="0" value="23"><strong id="clock-period"></strong></div><div id="clock"></div><div id="quadrant-list" class="quadrant-list"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 从左下进入左上代表短期动量先转正，连续数月走强再用成交验证。</p><div class="chart-note">点击城市圆点聚焦轨迹，再点一次恢复全部。</div></div><div class="mt"><div class="card"><div class="card-head"><h3>七城价格周期 · 各自见顶，同尺对照</h3><button class="info" data-info="cities">ⓘ 公式与预警线</button></div><div class="cycle-note" id="city-scope"></div><div class="tabs" id="city-tabs"><button class="active" data-v="price">各自峰值 = 100</button><button data-v="aligned">T=0 见顶对齐</button><button data-v="mom">月度环比 %</button></div><div id="city-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 先比较各城距自身峰值多远，再看二次回踩能否守住前低。</p><div id="city-strip" class="city-strip"></div></div></div><div class="grid2 mt"><div class="card"><div class="card-head"><h3>香港官方 RVD · 先行出清标本</h3><button class="info" data-info="hk">ⓘ 公式与预警线</button></div><div class="tabs" id="hk-tabs"><button class="active" data-v="indices">售价 / 租金</button><button data-v="yield">租金回报率</button><button data-v="volume">成交宗数</button></div><div id="hk-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 成交先回暖，若售价企稳且租金有韧性，出清信号才更明确。</p><div class="mini-heading">上海租售利差标尺</div><div id="yield-ruler" class="metric-ruler"></div><div id="contracts" class="bottom-caption"></div></div><div class="card"><div class="card-head"><h3>真实成交双轨校准与高频温度计</h3><button class="info" data-info="cross-housing">ⓘ 公式与预警线</button></div><h3>双轨对照</h3><div id="dual-comparison" class="dual-compare"></div><div id="dual-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 样本跌幅持续收窄时，用网签量价验证二次回踩能否守住前低。</p><div id="dual-summary" class="chart-note"></div><h4 class="mini-heading">沪杭二手房月度网签</h4><div class="tabs" id="contracts-tabs"><button class="active" data-v="sh">上海（2万套参考）</button><button data-v="hz">杭州（7,500套参考）</button></div><div id="contracts-source" class="card-kicker"></div><div id="contracts-chart" class="plot"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 比较各城成交量能否持续站上本地参考线，空心柱对应约数月。</p><div class="pending">北京月网签：待追加，参考线 1.5万套。<br>北京链家周末成交：待追加，参考 800 / 1000 / 1200 套。<br>跌涨比：待追加，参考 10 / 16–20；沪京周带看量待追加。</div></div></div>
+<div class="card mt" id="bellwethers"><div class="card-head"><h3>沪杭9大高流动性标杆楼盘真实成交监控</h3><button class="info" data-info="compounds">ⓘ 公式与预警线</button></div>
+<div class="tabs" id="compound-tabs"><button class="active" data-v="上海">上海 5 盘</button><button data-v="杭州">杭州 4 盘</button></div><p id="compound-summary" class="compound-summary"></p><div id="compound-list" class="compound-tiers"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 公开平台成交参考按楼盘和分档展示，积累3个月房见月均价后自动显示成交走势。</p></div>
+</section><section id="supply" class="section"><div class="section-heading"><div><div class="section-number">05 / SUPPLY CLEARING</div><h2>供给出清，观察底部的另一面</h2></div><button class="info" data-info="supply">ⓘ 公式与预警线</button></div><div class="card"><div id="supply-bars" class="supply"></div><p class="chart-guide"><b>ⓘ 怎么看这张图</b> 新开工收缩后，看销售面积和销售额能否同时改善。</p></div><details class="card audit mt" id="audit"><summary>全量宏观与楼市数据 · <span id="audit-count"></span></summary><div class="filters"><input id="search" placeholder="搜索指标、城市或口径"><select id="status"><option value="">全部状态</option><option>OK</option><option>NEED_WEB</option><option>ERROR</option><option>MANUAL</option><option>USER_PROVIDED</option></select></div><div class="table-wrap"><table><thead><tr><th>指标 / 口径</th><th>值</th><th>期间</th><th>状态</th><th>来源</th></tr></thead><tbody id="audit-body"></tbody></table></div></details></section><footer class="footer"><span>CHINA HOUSING CYCLE MONITOR · V4.2</span><span>按实际所属期间观察，不把滞后数据当作实时读数。</span></footer></main><dialog id="formula-modal" class="formula-modal" aria-labelledby="formula-title"><div class="card-head"><div><div id="formula-kicker" class="card-kicker">公式与预警线</div><h2 id="formula-title"></h2></div><form method="dialog"><button type="submit" autofocus>关闭</button></form></div><div id="formula-body"></div></dialog><script>window.__DASHBOARD_DATA__=__INLINE_DASHBOARD_JSON__;</script><script>'use strict';
+__INLINE_CYCLE_SCORE__
 const $=s=>document.querySelector(s), colors=['var(--blue)','var(--amber)','var(--green)','var(--series-gray)','var(--red)','var(--series-cyan)','var(--purple)'];let DATA;
 const plotDraws = new Map();
 window.addEventListener('resize',()=>plotDraws.forEach(draw=>draw()));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,n=2)=>v===null||v===undefined||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
 const val=k=>DATA.indicators[k]?.value??null, period=k=>DATA.indicators[k]?.period??'未披露', signed=(v,n=2)=>v==null?'—':(v>0?'+':'')+fmt(v,n), last=a=>a?.length?a[a.length-1]:null;
-function points(rows,key='value',scale=1){return (rows||[]).filter(r=>Number.isFinite(r[key])).map(r=>({period:r.period,value:r[key]*scale}));}
+function points(rows,key='value',scale=1){return (rows||[]).filter(r=>Number.isFinite(r[key])).map(r=>({period:r.period,value:r[key]*scale,approx:r.approx===true}));}
 function makeSeries(name,rows,color,key='value',extra={}){return {name,data:points(rows,key),color,...extra};}
 // SVG chart: exact date joins; gaps stay gaps; independent dual-axis scale; responsive viewBox.
 function chart(id,series,opt={}){const el=document.getElementById(id);el.innerHTML='';const state={range:opt.range??'all',hidden:new Set()};const controls=document.createElement('div');controls.className='plot-controls';el.append(controls);const legend=document.createElement('div');legend.className='legend';el.append(legend);const canvas=document.createElement('div');el.append(canvas);const tip=document.createElement('div');tip.className='tip';el.append(tip);const allDates=[...new Set(series.flatMap(s=>s.data.map(r=>r.period)))].sort();
+ if(opt.calendarGrid&&allDates.length){
+  const end=allDates.at(-1), dates=[];
+  let year=Number(allDates[0].slice(0,4)),month=Number(allDates[0].slice(5,7));
+  for(let date=allDates[0];date<=end;){
+   dates.push(date);
+   if(++month===13){month=1;year++;}
+   date=year+'-'+String(month).padStart(2,'0');
+  }
+  allDates.splice(0,allDates.length,...dates);
+ }
  const isCalendar=allDates.length>1&&allDates.every(date=>/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date));
  const latest=allDates.at(-1);
  const cutoff=years=>String(Number(latest.slice(0,4))-years).padStart(4,'0')+latest.slice(4);
@@ -223,25 +286,26 @@ function chart(id,series,opt={}){const el=document.getElementById(id);el.innerHT
   const dx=(W-L-R)/Math.max(1,dates.length);
  const barWidth=Math.min(34,Math.max(4,dx*0.52));
  for(const s of active){
-  const map=new Map(s.rows.map(r=>[r.period,r.value]));
+  const map=new Map(s.rows.map(r=>[r.period,r]));
   if(s.bar){
    for(let i=0;i<dates.length;i++){
-    const v=map.get(dates[i]);
+    const row=map.get(dates[i]),v=row?.value;
     if(v==null)continue;
     const yy=y(v,s.axis||0),z=y(0,s.axis||0);
     const fill=opt.signedBars?(v>=0?'var(--green)':'var(--red)'):s.color;
-    html+='<rect class="series-bar" x="'+(x(i)-barWidth/2)+'" y="'+Math.min(yy,z)+'" width="'+barWidth+'" height="'+Math.max(.5,Math.abs(z-yy))+'" fill="'+fill+'" opacity=".65"/>';
-    if(opt.barValues)html+='<text class="bar-value" x="'+x(i)+'" y="'+(Math.min(yy,z)-6)+'" text-anchor="middle">'+fmt(v,0)+'</text>';
+    const barStyle=row.approx?' fill="none" stroke="'+fill+'" stroke-width="1.4" stroke-dasharray="3 2"':' fill="'+fill+'" opacity=".65"';
+    html+='<rect class="series-bar'+(row.approx?' approx':'')+'" x="'+(x(i)-barWidth/2)+'" y="'+Math.min(yy,z)+'" width="'+barWidth+'" height="'+Math.max(.5,Math.abs(z-yy))+'"'+barStyle+'/>';
    }
   }else{
    let d='',start=true;
    for(let i=0;i<dates.length;i++){
-    const v=map.get(dates[i]);
+    const v=map.get(dates[i])?.value;
     if(v==null){start=true;continue;}
     d+=(start?'M':'L')+x(i).toFixed(2)+','+y(v,s.axis||0).toFixed(2)+' ';
     start=false;
    }
    html+='<path class="series-line" data-series="'+esc(s.name)+'" d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.bold?3:1.8)+'" '+(s.dash?'stroke-dasharray="6 4"':'')+' vector-effect="non-scaling-stroke"/>';
+   if(opt.dots)html+=s.rows.map(row=>'<circle cx="'+x(dates.indexOf(row.period))+'" cy="'+y(row.value,s.axis||0)+'" r="3" fill="'+s.color+'"/>').join('');
   }
  // Sparse extreme markers, rather than a dense pile of labels.
  if(!s.bar&&active.length<=2&&s.rows.length){const vals=s.rows.map(r=>r.value),extreme=s.rows[vals.indexOf(Math.max(...vals))];let i=dates.indexOf(extreme.period);html+='<circle cx="'+x(i)+'" cy="'+y(extreme.value,s.axis||0)+'" r="3" fill="'+s.color+'"/><text x="'+Math.min(W-R-42,Math.max(L+20,x(i)))+'" y="'+Math.max(12,y(extreme.value,s.axis||0)-(s.axis?24:8))+'" text-anchor="middle">'+fmt(extreme.value,1)+'</text>';}}
@@ -269,7 +333,9 @@ function chart(id,series,opt={}){const el=document.getElementById(id);el.innerHT
   html+='<text class="xtick" x="'+x(j)+'" y="'+(H-5)+'" text-anchor="middle">'+esc(label)+'</text>';
  }
  html+='<line class="crosshair" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><rect class="hit" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'" fill="transparent"/>';canvas.innerHTML='<svg role="img" aria-label="'+esc(opt.label||id)+'" viewBox="0 0 '+W+' '+H+'">'+html+'</svg>';
- canvas.querySelector('.hit').addEventListener('pointermove',e=>{const svg=canvas.querySelector('svg'),rect=svg.getBoundingClientRect(),xx=(e.clientX-rect.left)/rect.width*W,i=Math.max(0,Math.min(dates.length-1,Math.round((xx-L)/(W-L-R)*(dates.length-1)))),p=dates[i],ch=canvas.querySelector('.crosshair');ch.setAttribute('x1',x(i));ch.setAttribute('x2',x(i));ch.setAttribute('visibility','visible');tip.innerHTML='<b>'+p+'</b>'+active.map(s=>{const r=s.rows.find(r=>r.period===p);return '<div class="tip-row"><span style="color:'+s.color+'">'+esc(s.name)+'</span><strong>'+fmt(r?.value,opt.decimals??2)+(s.unit||opt.unit||'')+'</strong></div>';}).join('');tip.style.display='block';tip.style.left=Math.max(8,Math.min(window.innerWidth-280,e.clientX+14))+'px';tip.style.top=Math.max(8,Math.min(window.innerHeight-tip.offsetHeight-8,e.clientY+15))+'px';});canvas.querySelector('.hit').addEventListener('pointerleave',()=>{tip.style.display='none';canvas.querySelector('.crosshair').setAttribute('visibility','hidden');});
+ const showTip=e=>{const svg=canvas.querySelector('svg'),rect=svg.getBoundingClientRect(),xx=(e.clientX-rect.left)/rect.width*W,i=Math.max(0,Math.min(dates.length-1,Math.round((xx-L)/(W-L-R)*(dates.length-1)))),p=dates[i],ch=canvas.querySelector('.crosshair');ch.setAttribute('x1',x(i));ch.setAttribute('x2',x(i));ch.setAttribute('visibility','visible');tip.innerHTML='<b>'+p+'</b>'+active.map(s=>{const r=s.rows.find(r=>r.period===p);return '<div class="tip-row"><span style="color:'+s.color+'">'+esc(s.name)+'</span><strong>'+(r?.approx?'约 ':'')+fmt(r?.value,opt.decimals??2)+(s.unit||opt.unit||'')+(r?.approx?'（公开约数）':'')+'</strong></div>';}).join('');tip.style.display='block';tip.style.left=Math.max(8,Math.min(window.innerWidth-280,e.clientX+14))+'px';tip.style.top=Math.max(8,Math.min(window.innerHeight-tip.offsetHeight-8,e.clientY+15))+'px';};
+ const hit=canvas.querySelector('.hit');hit.addEventListener('pointermove',showTip);hit.addEventListener('pointerdown',showTip);
+ hit.addEventListener('pointerleave',()=>{tip.style.display='none';canvas.querySelector('.crosshair').setAttribute('visibility','hidden');});
  };controls.addEventListener('click',e=>{if(e.target.dataset.r==='all'||ranges.includes(e.target.dataset.r)){state.range=e.target.dataset.r;draw();}});legend.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const i=Number(btn.dataset.i);state.hidden.has(i)?state.hidden.delete(i):state.hidden.add(i);draw();});draw();plotDraws.set(id,draw);}
 const METHOD = {
   national: [
@@ -332,6 +398,12 @@ const METHOD = {
     ['上海月网签 2.0万套，北京 1.5万套。', '北京链家周末成交 800 / 1000 / 1200 套；跌涨比 10 为荣枯参照、16–20 为深熊经验区间。'],
     '连续数月量能改善、样本价格跌幅收窄，并观察第二次回踩是否守住前低。第三方月报纳入城市可能变化；上海样本回撤与价格带的覆盖范围见来源，网签仅绘制已录入的精确月份。'
   ],
+  compounds: [
+    '楼盘参考回撤 =（近期成交参考中枢 ÷ 历史参考高点中枢 − 1）× 100%。当前回撤条展示入库的约数；走势采用房见同楼盘、同月成交均价，单位为万元/㎡。',
+    '刚需、高流动性楼盘较早反映真实购买力；品质改善成交可检验需求是否从基本居住扩散到换房。刚改样本补看两档之间的传导。',
+    ['每盘累计至少3个不同月份的房见成交均价才画趋势。','同盘同分期可比样本的月度价格止跌，并有成交持续，作为观察参照。'],
+    '先看刚需成交价与成交量能否持续企稳，再看改善盘是否接棒止跌。当前2026年12月为公开平台阶段参考；分期、新旧、户型与挂牌口径分列。缺历史高点时回撤留空。'
+  ],
   supply: [
     '累计同比 =（年初至报告月可比累计值 ÷ 上年同期累计值 − 1）× 100%，四项分别为开发投资、新开工面积、销售面积和销售额。',
     '投资与新开工衡量新增供给，销售面积与销售额衡量去化。合起来看可判断库存压力是否有机会减轻。',
@@ -339,17 +411,18 @@ const METHOD = {
     '观察新开工收缩后，销售面积和金额跌幅能否同步收窄，并用实际库存及二手成交确认。各指标采用国家统计局累计同比，按报告所属月展示。'
   ]
 };
-function infoEvents() {
+function infoEvents(score) {
   const modal = $('#formula-modal');
   const headings = ['① 计算公式', '② 指标含义与为什么看它', '③ 历史经验预警线', '④ 右侧拐点怎么看 & 数据口径说明'];
   document.querySelectorAll('[data-info]').forEach(button => {
     button.addEventListener('click', () => {
       const title = button.parentElement.querySelector('h3,h2').textContent;
       $('#formula-title').textContent = title;
-      $('#formula-body').innerHTML = METHOD[button.dataset.info].map((copy, i) =>
+      $('#formula-body').innerHTML = button.dataset.info==='score' ? scoreRules(score) : METHOD[button.dataset.info].map((copy, i) =>
         '<section><h3>'+esc(headings[i])+'</h3>'+(Array.isArray(copy)
           ? '<ul>'+copy.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul>'
           : '<p>'+esc(copy)+'</p>')+'</section>').join('');
+      $('#formula-kicker').textContent = button.dataset.info==='score' ? '评分规则' : '公式与预警线';
       modal.showModal();
       modal.scrollTop = 0;
     });
@@ -363,7 +436,105 @@ function infoEvents() {
 }
 function tabs(id,fn){document.getElementById(id).addEventListener('click',e=>{if(!e.target.dataset.v)return;document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('active',b===e.target));fn(e.target.dataset.v);});}
 
-function render(){const H=DATA.history,C=DATA.cities,A=DATA.indicators,ratio=DATA.pessimism_history.filter(r=>r.status==='OK'),hk=DATA.hong_kong,HC=DATA.housing_cycle,L=DATA.household_leverage,cv=DATA.cross_validation_series.series;$('#asof').textContent='观察截至 '+DATA.as_of;$('#coverage').textContent=DATA.summary.counts.OK+' 项自动可用 · '+DATA.summary.counts.NEED_WEB+' 项待补充';
+function renderResearchNotes() {
+  const notes = [...(DATA.research_notes?.notes ?? [])]
+    .sort((a,b)=>(b.timestamp ?? b.date).localeCompare(a.timestamp ?? a.date));
+  $('#notes-list').innerHTML = notes.map((note,index)=>{
+    const content = note.sections.map(section=>{
+      const text = section.emphasis
+        ? esc(section.text).replace(esc(section.emphasis),'<strong>'+esc(section.emphasis)+'</strong>')
+        : esc(section.text);
+      const chain = section.chain?.length ? '<ol class="research-chain">'+section.chain
+        .map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>' : '';
+      return '<h4>'+esc(section.heading)+'</h4>'+chain+'<p>'+text+'</p>';
+    }).join('');
+    return '<details class="research-entry"'+(index===0?' open':'')+'><summary><time>'+esc(note.date)+
+      '</time><strong>'+esc(note.title)+'</strong></summary><div class="research-body">'+content+'</div></details>';
+  }).join('');
+  $('#research-notes').hidden = !notes.length;
+}
+function renderScore(score) {
+  $('#cycle-total').textContent = score.total;
+  $('#cycle-stage').textContent = score.stage;
+  $('#cycle-dimensions').innerHTML = score.dimensions.map(row=>{
+    const tone = row.points >= 20 ? 'good' : row.points >= 10 ? 'neutral' : 'bad';
+    return '<div class="score-dimension '+tone+'"><div><span>'+esc(row.label)+'</span><strong>'+row.points+
+      ' / 25</strong></div><progress max="25" value="'+row.points+'" aria-label="'+esc(row.label)+'"></progress></div>';
+  }).join('');
+}
+function scoreRules(score) {
+  return score.dimensions.map(row=>'<section><h3>'+esc(row.label)+' · '+row.points+' / 25</h3><ul class="score-rules">'+
+    row.items.map(item=>'<li><strong>'+esc(item.label)+' · '+item.points+' / '+item.max+'</strong>　'+esc(item.rule)+
+      '<span>'+esc(item.evidence)+'</span></li>').join('')+'</ul></section>').join('')+
+    '<p class="chart-note">四项等权。缺值或连续期不足的对应条件记0分。0–39 修复待确认，40–59 局部修复，60–79 修复扩散，80–100 多环节确认。</p>';
+}
+function renderContracts(cv, city) {
+  const sh = city === 'sh', name = sh ? '上海' : '杭州';
+  const rows = Object.values(cv[city+'_secondhand_monthly_contracts'] ?? {}).sort((a,b)=>a.period.localeCompare(b.period));
+  const latest = rows.at(-1);
+  if (!latest) return;
+  const year = latest.period.slice(0,4), threshold = latest.reference_threshold;
+  const annual = rows.filter(row=>row.period.startsWith(year));
+  $('#contracts-source').textContent = year+'年 · '+latest.source+'。空心柱为公开约数。';
+  chart('contracts-chart',[makeSeries(name+'二手房月网签',annual,colors[0],'value',{bar:true})],{
+    height:211,zero:true,decimals:0,unit:'套',tickLabel:date=>Number(date.slice(5))+'月',
+    thresholds:[{value:threshold,label:name+' '+fmt(threshold,0)+' 套参考'}],
+  });
+}
+function renderCompounds(city) {
+  const el = $('#compound-list');
+  el.querySelectorAll('.plot').forEach(plot=>plotDraws.delete(plot.id));
+  const rows = (DATA.bellwether_compounds?.compounds ?? []).filter(row=>row.city===city);
+  const displayRange = range=>range[0]===range[1] ? fmt(range[0],1) : range.map(value=>fmt(value,1)).join('–');
+  const trends = [];
+  const tiers = ['刚需','刚改','品质改善'];
+  const currentPrice = row=>[...row.monthly_transactions].sort((a,b)=>a.period.localeCompare(b.period)).at(-1);
+  const tierRange = tier=>{
+    const values = rows.filter(row=>row.tier===tier).flatMap(row=>{
+      const latest = currentPrice(row);
+      return latest?.range_wan ?? latest?.phase_prices?.flatMap(phase=>phase.range_wan) ?? [];
+    });
+    return values.length ? displayRange([Math.min(...values),Math.max(...values)])+' 万/㎡' : '待累积样本';
+  };
+  $('#compound-summary').textContent = city+'样本最新成交参考带 · 刚需 '+tierRange('刚需')+
+    '，品质改善 '+tierRange('品质改善')+'。观察刚需先稳、改善接棒。';
+  el.innerHTML = tiers.map(tier=>'<section class="compound-tier"><h4>'+tier+'</h4>'+
+    rows.filter(row=>row.tier===tier).map(row=>{
+      const latest = currentPrice(row);
+      const observations = [...new Map(row.monthly_transactions.filter(item=>
+        (item.source_kind === 'fangjian' || (!item.source_kind && /^房见/.test(item.source ?? ''))) &&
+        Number.isFinite(item.avg_price_wan)).map(item=>[item.period,item])).values()]
+        .sort((a,b)=>a.period.localeCompare(b.period));
+      const chartId = 'compound-trend-'+row.id;
+      if (observations.length>=3) trends.push({id:chartId,observations});
+      const phasePrices = latest?.phase_prices?.map(phase=>esc(phase.label)+' '+(phase.approx?'约 ':'')+
+        displayRange(phase.range_wan)+' 万/㎡').join(' · ');
+      const currentIsFangjian = observations.includes(latest);
+      const range = phasePrices || (latest?.range_wan ? displayRange(latest.range_wan)+' 万/㎡' :
+        currentIsFangjian ? fmt(latest.avg_price_wan,2)+' 万/㎡' : '待补');
+      const peak = row.historical_peak_range_wan
+        ? displayRange(row.historical_peak_range_wan)+' 万/㎡' : '待房见补齐';
+      const drop = Number.isFinite(row.reference_drawdown_pct)
+        ? '<div class="compound-drop"><span>参考回撤</span><strong>约 '+signed(row.reference_drawdown_pct,0)+
+          '%</strong></div><div class="bar-track"><span style="width:'+Math.min(100,Math.abs(row.reference_drawdown_pct))+
+          '%"></span></div>' : '';
+      const center = Number.isFinite(latest?.avg_price_wan) && (!currentIsFangjian || latest.range_wan)
+        ? '<p>'+(currentIsFangjian?'成交均价 ':'参考中枢 ')+fmt(latest.avg_price_wan,2)+' 万/㎡</p>' : '';
+      return '<article class="compound-card"><h5>'+esc(row.name)+'</h5><p>'+esc(row.location)+' · '+esc(row.profile)+
+        '</p><p>'+esc(latest?.period)+(currentIsFangjian?' 房见成交':' 成交参考')+'</p><strong class="compound-price">'+range+'</strong>'+center+
+        (latest?.listing_range_wan?'<p>公开挂牌 '+displayRange(latest.listing_range_wan)+' 万/㎡</p>':'')+
+        (latest?.full_range_wan?'<p>全期成交跨度 '+displayRange(latest.full_range_wan)+' 万/㎡</p>':'')+
+        '<p>历史高点参考 '+peak+'</p>'+drop+'<p class="compound-source">'+esc(latest?.source)+'</p>'+
+        (observations.length>=3?'<div id="'+esc(chartId)+'" class="plot"></div>':'')+'</article>';
+    }).join('')+'</section>').join('');
+  trends.forEach(({id,observations})=>{
+    chart(id,[makeSeries('房见月度成交均价',observations,colors[0],'avg_price_wan')],{
+      height:165,unit:'万/㎡',dots:true,calendarGrid:true,
+    });
+  });
+}
+
+function render(){const score=scoreCycle(DATA);renderScore(score);renderResearchNotes();const H=DATA.history,C=DATA.cities,A=DATA.indicators,ratio=DATA.pessimism_history.filter(r=>r.status==='OK'),hk=DATA.hong_kong,HC=DATA.housing_cycle,L=DATA.household_leverage,cv=DATA.cross_validation_series.series;$('#asof').textContent='观察截至 '+DATA.as_of;$('#coverage').textContent=DATA.summary.counts.OK+' 项自动可用 · '+DATA.summary.counts.NEED_WEB+' 项待补充';
 const latestL=last(L.series),pe=val('resident_pessimism_ratio')*100,sme=cv.pku_ant_micro_business,latestHK=last(hk.price_index),q300=last(DATA.corporate_income.indices['000300'].quarters),q500=last(DATA.corporate_income.indices['000905'].quarters),pf=DATA.cycle_thresholds.provident_fund;
 $('#regime').textContent=val('sh_household_loans_yoy')>=0?'杠杆修复观察 / 城市分化':'扩表意愿偏弱 / 等待量价共振';
 const claims=[`居民杠杆率狭义 ${fmt(latestL.narrow_household_leverage_ratio)}%，公积金校准广义估计 ${fmt(latestL.broad_household_leverage_ratio_est)}%；居净/GDP为 ${fmt(pe)}%，两者含义不同。`,`收入端：沪深300剔保险及非银营收 ${signed(q300.result.excluding_insurance_nonbank.revenue_yoy_pct)}%、利润 ${signed(q300.result.excluding_insurance_nonbank.profit_yoy_pct)}%；中证500全口径营收 ${signed(q500.result.full.revenue_yoy_pct)}%。`,`北大×蚂蚁小微信心 ${fmt(sme['2026-Q4'].confidence,1)}，低于50；四季度仅展示调查信心。`,`流动性：M2 ${fmt(val('m2_yoy'),1)}%，参照7%底部锚；全国定期占比 ${fmt(last(H.national).term_share,1)}%，储户看跌 ${fmt(val('survey_house_price_down'),1)}%（各期详见下图）。`,`城市分化：香港最新官方售价同比 ${signed(latestHK.yoy,1)}%，A类回报率 ${fmt(val('hk_yield_a'),1)}%；上海70城指数较自身峰值 ${signed(HC.cities['上海'].drawdown_from_own_peak)}%，房见／盲牤成交样本的上海高点回撤为30%+。`,`观察顺序：居民贷款同比止跌 → 活期与收入修复 → 真实成交守住第二只脚；单一信号不判定全面反转。`];$('#verdicts').innerHTML=claims.map(t=>'<li>'+esc(t)+'</li>').join('');
@@ -439,14 +610,17 @@ $('#dual-comparison').innerHTML=
  '<article><h4>第三方市场样本 · 盲牤/房见</h4><p>10月'+oct.mom_sample_cities+'城平均环比 <strong>'+signed(oct.mom_mean_pct,2)+'%</strong>，超一线全跌。</p><p>上海成交样本高点回撤 <strong>'+esc(defense.comparison)+'</strong>，样本价格防线 <strong>'+defense.price_band_cny_sqm.map(value=>fmt(value/10000,1)).join('–')+' 万元/㎡</strong>。</p><a href="'+esc(oct.source_url)+'" target="_blank" rel="noopener">查看月报原文 ↗</a></article>';
 chart('dual-chart',[makeSeries('成交样本均值环比 %',dual,colors[1],'mom_mean_pct',{bar:true})],{height:190,zero:true});
 $('#dual-summary').textContent='10月样本中有 '+oct.yoy_falling_cities+' 城同比下跌，同比均值 '+signed(oct.yoy_mean_pct,1)+'%。两轨的样本范围和计算方法不同，各自解读。';
-chart('contracts-chart',[makeSeries('上海月网签 · 网上房地产',Object.values(cv.sh_secondhand_monthly_contracts),colors[0],'value',{bar:true})],{height:175,zero:true,decimals:0,barValues:true,thresholds:[{value:20000,label:'上海 2万套参考'}]});
+renderContracts(cv,'sh');
+tabs('contracts-tabs',city=>renderContracts(cv,city));
+renderCompounds('上海');
+tabs('compound-tabs',renderCompounds);
  const regional=v=>chart('regional-chart',[makeSeries('上海',H.sh.slice(-24),colors[0],v,{bold:true}),makeSeries('北京',H.bj.slice(-24),colors[1],v)],{height:280,zero:v!=='term_share',unit:'%',thresholds:v==='loan_yoy'&&val('gdp_nominal_yoy_ytd')!=null?[{value:val('gdp_nominal_yoy_ytd'),label:'全国名义GDP同比 '+fmt(val('gdp_nominal_yoy_ytd'),1)+'% · '+period('gdp_nominal_yoy_ytd')}]:[]});regional('loan_yoy');tabs('regional-tabs',regional);$('#sz-flow').innerHTML=['loans','deposits','mlt_loans'].map((k,i)=>'<span>深圳 '+['住户贷款','住户存款','住户中长贷'][i]+'<strong>'+signed(val('sz_household_'+k+'_ytd_change'),0)+'</strong>亿元 · 年内累计</span>').join('');
  const hongkong=v=>{if(v==='indices')chart('hk-chart',[makeSeries('售价 · 1999=100',hk.price_index,colors[6],'value',{bold:true}),makeSeries('租金 · 1999=100',hk.rent_index,colors[2])],{height:260});if(v==='yield')chart('hk-chart',[makeSeries('A类 <40㎡',hk.yield_a,colors[6],'class_a'),makeSeries('B类 40–69.9㎡',hk.yield_a,colors[0],'class_b'),makeSeries('C类 70–99.9㎡',hk.yield_a,colors[2],'class_c')],{height:260,unit:'%'});if(v==='volume')chart('hk-chart',[makeSeries('一手+二手 · 宗',hk.sales_count,colors[6],'value',{bar:true}),makeSeries('二手 · 宗',hk.sales_count,colors[0],'secondary')],{height:260,zero:true,decimals:0});};hongkong('indices');tabs('hk-tabs',hongkong);
  const man=DATA.manual_supplements.indicators;$('#yield-ruler').innerHTML=[[man.manual_上海_rental_yield?.value,'上海样本租金','人工补充'],[val('cgb_10y_yield'),'10Y 国债',period('cgb_10y_yield')],[val('lpr_5y'),'5Y LPR',period('lpr_5y')]].map(([v,n,p])=>'<div class="ruler-item">'+n+'<strong>'+fmt(v,2)+'%</strong>'+p+'</div>').join('');$('#contracts').textContent='上海月网签 '+fmt(man.manual_上海_secondhand_monthly_contracts?.value,0)+' 套 · '+(man.manual_上海_secondhand_monthly_contracts?.period||'')+' · 公开月报';
  const macro=v=>{const series=v==='money'?[makeSeries('M2 %',H.m2_yoy,colors[0]),makeSeries('M1 %',H.m1_yoy,colors[2]),makeSeries('M1–M2 pct',H.m1_m2_spread,colors[1])]:v==='inflation'?[makeSeries('CPI %',H.cpi_yoy,colors[0]),makeSeries('PPI %',H.ppi_yoy,colors[1])]:[makeSeries('名义GDP累计同比 %',H.gdp_nominal_yoy_ytd,colors[0]),makeSeries('实际GDP累计同比 %',H.gdp_real_yoy_ytd,colors[2])];chart('macro-chart',series,{range:'10',height:295,zero:true,thresholds:v==='money'?[{value:8,label:'M2 8% 荣枯参照'},{value:7,label:'M2 7% 底部锚',color:colors[1]}]:[]});};macro('money');tabs('macro-tabs',macro);$('#macro-extra').textContent='社融存量同比 '+fmt(val('tsf_stock_yoy'),1)+'% · 核心CPI '+fmt(val('core_cpi_yoy'),1)+'% · 各项期间详见明细';
  chart('confidence-chart',[makeSeries('消费者信心指数',H.consumer_confidence,colors[0],'value',{bold:true})],{height:240,range:'10',thresholds:[{value:100,label:'100 信心分界'}]});const up=val('survey_house_price_up'),down=val('survey_house_price_down'),flat=val('survey_house_price_flat'),unknown=val('survey_house_price_uncertain');const segments=[[up,'看涨',colors[2]],[flat,'不变','#9aabb9'],[down,'看跌',colors[4]],[unknown,'不确定','#d3d9de']];$('#survey').innerHTML='<div class="mini-heading">央行储户问卷 · '+period('survey_house_price_up')+'</div><div class="stack">'+segments.map(([v,n,c])=>v==null?'':'<div style="width:'+v+'%;background:'+c+'" title="'+n+' '+v+'%"></div>').join('')+'</div><div class="survey-legend">'+segments.map(([v,n,c])=>'<span style="color:'+c+'">'+n+' '+fmt(v,1)+'%</span>').join('')+'</div><div class="saving"><span>倾向更多储蓄</span><strong>'+fmt(val('survey_more_saving_intent'),1)+'%</strong></div>';
  $('#supply-bars').innerHTML=[['property_investment_yoy','房地产开发投资','投资仍在收缩'],['housing_starts_yoy','房屋新开工面积','新增供给收敛'],['property_sales_area_yoy','商品房销售面积','需求修复观察'],['property_sales_value_yoy','商品房销售额','量价共同作用']].map(([k,label,n])=>'<div><div class="supply-label">'+label+'</div><div class="supply-num">'+signed(val(k),1)+'<small>%</small></div><div class="bar-track"><span style="width:'+Math.min(100,Math.abs(val(k)||0)/40*100)+'%"></span></div><small>'+n+' · '+period(k)+'</small></div>').join('');
- const audit=()=>{const supplied=Object.fromEntries(Object.entries(cv).flatMap(([g,obs])=>Object.entries(obs).map(([p,r])=>[g+' '+p,{...r,value:r.value??r.confidence??r.revenue_yoy_pct??r.mom_mean_pct??null,notes:r.note,source:r.source_url?[r.source,r.source_url]:r.source,period:p}])));const rows={...A,...man,...supplied},search=$('#search').value.toLowerCase(),status=$('#status').value;$('#audit-count').textContent=Object.keys(rows).length+' 项';$('#audit-body').innerHTML=Object.entries(rows).filter(([k,r])=>(!status||r.status===status)&&JSON.stringify([k,r.reason,r.notes]).toLowerCase().includes(search)).map(([k,r])=>{const src=Array.isArray(r.source)?r.source:[r.source],links=src.filter(s=>typeof s==='string'&&/^https?:\/\//.test(s));return '<tr><td>'+esc(k)+'<div class="note">'+esc(r.reason||r.notes||'')+'</div></td><td>'+esc(typeof r.value==='object'?JSON.stringify(r.value):fmt(r.value,2))+' '+esc(r.unit)+'</td><td>'+esc(r.period||'—')+'</td><td>'+esc(r.status)+'</td><td>'+links.map((s,i)=>'<a href="'+esc(s)+'" target="_blank" rel="noopener">原始来源 '+(i+1)+'</a>').join('<br>')+(links.length&&src.some(s=>s&&!links.includes(s))?'<br>':'')+(src.filter(s=>s&&!links.includes(s)).map(esc).join('<br>')||(!links.length?'待补来源':''))+'</td></tr>';}).join('');};audit();$('#search').addEventListener('input',audit);$('#status').addEventListener('change',audit);infoEvents();document.documentElement.dataset.ready='true';}
+ const audit=()=>{const supplied=Object.fromEntries(Object.entries(cv).flatMap(([g,obs])=>Object.entries(obs).map(([p,r])=>[g+' '+p,{...r,value:r.value??r.confidence??r.revenue_yoy_pct??r.mom_mean_pct??null,notes:r.note,source:r.source_url?[r.source,r.source_url]:r.source,period:p}])));const rows={...A,...man,...supplied},search=$('#search').value.toLowerCase(),status=$('#status').value;$('#audit-count').textContent=Object.keys(rows).length+' 项';$('#audit-body').innerHTML=Object.entries(rows).filter(([k,r])=>(!status||r.status===status)&&JSON.stringify([k,r.reason,r.notes]).toLowerCase().includes(search)).map(([k,r])=>{const src=Array.isArray(r.source)?r.source:[r.source],links=src.filter(s=>typeof s==='string'&&/^https?:\/\//.test(s));return '<tr><td>'+esc(k)+'<div class="note">'+esc(r.reason||r.notes||'')+'</div></td><td>'+esc(typeof r.value==='object'?JSON.stringify(r.value):(r.approx?'约 ':'')+fmt(r.value,2))+' '+esc(r.unit)+'</td><td>'+esc(r.period||'—')+'</td><td>'+esc(r.status)+'</td><td>'+links.map((s,i)=>'<a href="'+esc(s)+'" target="_blank" rel="noopener">原始来源 '+(i+1)+'</a>').join('<br>')+(links.length&&src.some(s=>s&&!links.includes(s))?'<br>':'')+(src.filter(s=>s&&!links.includes(s)).map(esc).join('<br>')||(!links.length?'待补来源':''))+'</td></tr>';}).join('');};audit();$('#search').addEventListener('input',audit);$('#status').addEventListener('change',audit);infoEvents(score);document.documentElement.dataset.ready='true';}
 
 $('#theme').onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('housing-v4-theme',document.body.classList.contains('light')?'light':'dark');}catch(e){}$('#theme').textContent=document.body.classList.contains('light')?'◐ 炭黑终端':'☀ 纸白浅色';};try{if(localStorage.getItem('housing-v4-theme')==='light'){$('#theme').click();}}catch(e){}
 (async()=>{try{if(location.protocol==='file:')throw new Error('offline');const r=await fetch('./dashboard_data.json',{cache:'no-cache'});if(!r.ok)throw new Error('http');DATA=await r.json();}catch(e){DATA=window.__DASHBOARD_DATA__;}render();})();
